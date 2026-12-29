@@ -2,6 +2,16 @@
 
 Todas las versiones notables del paquete `@nubiia/mcp-freematica` se documentan aquí. Sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [SemVer](https://semver.org/lang/es/).
 
+## [0.11.3] — 2026-12-29
+
+### Dependencias sin vulnerabilidades conocidas
+
+Sin cambios funcionales en las herramientas.
+
+#### Security
+
+- `npm audit fix` sobre dependencias transitivas de producción, que `npm audit` marcaba con 1 vulnerabilidad crítica, 3 altas y 2 moderadas: `cross-spawn` 7.1.2, `axios` 1.23.0, `body-parser` 1.20.9 / 2.4.0, `follow-redirects` 1.16.3, `hono` 4.13.28 y `@hono/node-server` 2.1.13. Solo cambia `package-lock.json`; ninguna sube de versión mayor.
+
 ## [0.11.2] — 2026-10-22
 
 ### Alta en el MCP Registry
