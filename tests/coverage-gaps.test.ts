@@ -13,6 +13,15 @@
  * 7. src/tools/calendarios.ts — líneas 70-71, 97-98: catch con Error genérico
  * 8. src/tools/cartera.ts — líneas 75-76, 91-92: catch con Error genérico
  * 9. src/tools/pedidos-compras.ts — líneas 112-113, 136-137: catch con Error genérico (TD-152)
+ * 10. src/tools/part/*.ts — catch con Error genérico (no FreematicaError) — Fase 5
+ * 11. src/tools/pgrl-correo.ts — catch con Error genérico (pgrl completar)
+ * 12. src/tools/pgrl-catalogos.ts — catch con Error genérico (pgrl completar)
+ * 13. src/tools/pgrl-instaladores.ts — catch con Error genérico (pgrl completar)
+ * 14. src/tools/pgrl-calendarios-festivos.ts — catch con Error genérico (pgrl completar)
+ * 15. src/tools/pgrl-cargos-clientes.ts — catch con Error genérico (pgrl completar)
+ * 16. src/tools/proveedores.ts (v1) — catch con Error genérico (pgrl completar)
+ * 17. src/tools/clientes.ts (v1) — catch con Error genérico (pgrl completar)
+ * 18. src/tools/contactos-clientes.ts (v1) — catch con Error genérico (pgrl completar)
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import nock from 'nock';
@@ -21,11 +30,36 @@ import { FreematicaClient } from '../src/clients/freematica-client.js';
 import { BaseClient, FreematicaError } from '../src/clients/base-client.js';
 import { createLogger } from '../src/logger.js';
 import { registerClientesTools } from '../src/tools/clientes.js';
+import { registerContactosClientesTools } from '../src/tools/contactos-clientes.js';
 import { registerOportunidadesNegocioTools } from '../src/tools/oportunidades-negocio.js';
 import { registerLocalizacionesTools } from '../src/tools/localizaciones.js';
 import { registerCalendariosTools } from '../src/tools/calendarios.js';
 import { registerCarteraTools } from '../src/tools/cartera.js';
 import { registerPedidosComprasTools } from '../src/tools/pedidos-compras.js';
+import { registerExistenciasTools } from '../src/tools/part/existencias.js';
+import { registerStocksTools } from '../src/tools/part/stocks.js';
+import { registerTablasAuxiliaresTools } from '../src/tools/part/tablas-auxiliares.js';
+import { registerPgrlCorreoTools } from '../src/tools/pgrl-correo.js';
+import { registerPgrlCatalogosTools } from '../src/tools/pgrl-catalogos.js';
+import { registerPgrlInstaladoresTools } from '../src/tools/pgrl-instaladores.js';
+import { registerPgrlCalendariosFestivosTools } from '../src/tools/pgrl-calendarios-festivos.js';
+import { registerPgrlCargosClientesTools } from '../src/tools/pgrl-cargos-clientes.js';
+import { registerProveedoresTools } from '../src/tools/proveedores.js';
+import { registerAlbaranesTools } from '../src/tools/albaranes.js';
+import { registerHabilitacionesTools } from '../src/tools/habilitaciones.js';
+import { registerCuadrantesTools } from '../src/tools/cuadrantes.js';
+import { registerPettTools } from '../src/tools/pett.js';
+import { registerPkaiTools } from '../src/tools/pkai.js';
+import { registerPedvTools } from '../src/tools/pedv.js';
+import { registerPfreeTools } from '../src/tools/pfree.js';
+import { registerPdirTools } from '../src/tools/pdir.js';
+import { registerPgdocTools } from '../src/tools/pgdoc.js';
+import { registerPcuoTools } from '../src/tools/pcuo.js';
+import { registerMcomTools } from '../src/tools/mcom.js';
+import { registerPpdeTools } from '../src/tools/ppde.js';
+import { registerCompTools } from '../src/tools/comp.js';
+import { registerPselTools } from '../src/tools/psel.js';
+import { registerPtesTools } from '../src/tools/ptes.js';
 import { Writable } from 'node:stream';
 
 // ---------------------------------------------------------------------------
@@ -732,5 +766,1112 @@ describe('tool catch branches — pedidos-compras.ts (TD-152)', () => {
     expect(result.isError).toBe(true);
     const parsed = JSON.parse(result.content[0].text);
     expect(parsed.error).toBe('not_found');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 10. part module — catch con Error genérico (no FreematicaError)
+//
+// Cubre las ramas `else` (non-FreematicaError) en los catch blocks de los
+// sub-módulos del módulo part (Fase 5). Cada test usa vi.spyOn para lanzar
+// un plain Error que no es FreematicaError, cubriendo:
+//   - if (err instanceof FreematicaError) → FALSE branch
+//   - err instanceof Error ? err : ... → TRUE branch (ternario)
+// ---------------------------------------------------------------------------
+
+describe('tool catch branches — part module (Fase 5)', () => {
+  afterEach(() => {
+    nock.cleanAll();
+    vi.restoreAllMocks();
+  });
+
+  it('list_stocks_serie_lote — catches generic Error and returns unexpected_error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listStocksSerieLote').mockRejectedValueOnce(
+      new Error('connection reset by peer'),
+    );
+
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerExistenciasTools(server, client);
+    const handler = getHandler(server, 'freematica_list_stocks_serie_lote');
+
+    const result = (await handler({ page: 1, items: 20 })) as {
+      content: { type: string; text: string }[];
+      isError?: boolean;
+    };
+
+    expect(result.isError).toBe(true);
+    const parsed = JSON.parse(result.content[0].text);
+    expect(parsed.error).toBe('unexpected_error');
+    expect(parsed.message).toContain('connection reset by peer');
+  });
+
+  it('get_stock — catches generic Error and returns unexpected_error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'getStock').mockRejectedValueOnce(
+      new Error('socket hang up'),
+    );
+
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerStocksTools(server, client);
+    const handler = getHandler(server, 'freematica_get_stock');
+
+    const result = (await handler({ id: 'IDREG1' })) as {
+      content: { type: string; text: string }[];
+      isError?: boolean;
+    };
+
+    expect(result.isError).toBe(true);
+    const parsed = JSON.parse(result.content[0].text);
+    expect(parsed.error).toBe('unexpected_error');
+    expect(parsed.message).toContain('socket hang up');
+  });
+
+  it('list_familias — catches generic Error and returns unexpected_error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listFamilias').mockRejectedValueOnce(
+      new Error('upstream timeout'),
+    );
+
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerTablasAuxiliaresTools(server, client);
+    const handler = getHandler(server, 'freematica_list_familias');
+
+    const result = (await handler({ page: 1, items: 20 })) as {
+      content: { type: string; text: string }[];
+      isError?: boolean;
+    };
+
+    expect(result.isError).toBe(true);
+    const parsed = JSON.parse(result.content[0].text);
+    expect(parsed.error).toBe('unexpected_error');
+    expect(parsed.message).toContain('upstream timeout');
+  });
+
+  it('get_stock_serie_lote — catches generic Error and returns unexpected_error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'getStockSerieLote').mockRejectedValueOnce(
+      new Error('dns resolution failed'),
+    );
+
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerExistenciasTools(server, client);
+    const handler = getHandler(server, 'freematica_get_stock_serie_lote');
+
+    const result = (await handler({ id: 'IDREG1' })) as {
+      content: { type: string; text: string }[];
+      isError?: boolean;
+    };
+
+    expect(result.isError).toBe(true);
+    const parsed = JSON.parse(result.content[0].text);
+    expect(parsed.error).toBe('unexpected_error');
+    expect(parsed.message).toContain('dns resolution failed');
+  });
+
+  it('list_stocks — catches generic Error and returns unexpected_error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listStocks').mockRejectedValueOnce(
+      new Error('network unavailable'),
+    );
+
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerStocksTools(server, client);
+    const handler = getHandler(server, 'freematica_list_stocks');
+
+    const result = (await handler({ page: 1, items: 20 })) as {
+      content: { type: string; text: string }[];
+      isError?: boolean;
+    };
+
+    expect(result.isError).toBe(true);
+    const parsed = JSON.parse(result.content[0].text);
+    expect(parsed.error).toBe('unexpected_error');
+    expect(parsed.message).toContain('network unavailable');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 11. pgrl-correo.ts — catch con Error genérico (pgrl completar)
+// ---------------------------------------------------------------------------
+
+describe('tool catch branches — pgrl-correo.ts (pgrl completar)', () => {
+  afterEach(() => {
+    nock.cleanAll();
+    vi.restoreAllMocks();
+  });
+
+  it('list_correos — catches generic Error and returns unexpected_error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listCorreosV2').mockRejectedValueOnce(new Error('network timeout'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPgrlCorreoTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_correos')({ page: 1, items: 20 })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('get_correo — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'getCorreoV2').mockRejectedValueOnce(new Error('timeout'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPgrlCorreoTools(server, client);
+    const result = (await getHandler(server, 'freematica_get_correo')({ idReg: 'X' })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('list_correos_destinatarios — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listCorreosDestinatarios').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPgrlCorreoTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_correos_destinatarios')({ page: 1, items: 20 })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('get_correos_totales — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'getCorreosTotales').mockRejectedValueOnce(new Error('timeout'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPgrlCorreoTools(server, client);
+    const result = (await getHandler(server, 'freematica_get_correos_totales')({})) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('list_correo_v1 — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listCorreoV1').mockRejectedValueOnce(new Error('timeout'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPgrlCorreoTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_correo_v1')({ page: 1, items: 20 })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('verificar_mail — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'verificarMail').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPgrlCorreoTools(server, client);
+    const result = (await getHandler(server, 'freematica_verificar_mail')({ email: 'x@x.com' })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('mailing_unsubscribe — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'mailingUnsubscribe').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPgrlCorreoTools(server, client, { enableWrites: true });
+    const result = (await getHandler(server, 'freematica_mailing_unsubscribe')({ idReg: 'X' })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('mailing_subscribe — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'mailingSubscribe').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPgrlCorreoTools(server, client, { enableWrites: true });
+    const result = (await getHandler(server, 'freematica_mailing_subscribe')({ idReg: 'X' })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('create_correo_v1 — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'createCorreoV1').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPgrlCorreoTools(server, client, { enableWrites: true });
+    const result = (await getHandler(server, 'freematica_create_correo_v1')({ camposAdicionales: {} })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('create_correo (v2) — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'createCorreoV2').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPgrlCorreoTools(server, client, { enableWrites: true });
+    const result = (await getHandler(server, 'freematica_create_correo')({ camposAdicionales: {} })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('update_correo_estado_v1 — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'updateCorreoEstadoV1').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPgrlCorreoTools(server, client, { enableWrites: true });
+    const result = (await getHandler(server, 'freematica_update_correo_estado_v1')({ idReg: 'X', fields: {} })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('update_correo_estado (v2) — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'updateCorreoEstadoV2').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPgrlCorreoTools(server, client, { enableWrites: true });
+    const result = (await getHandler(server, 'freematica_update_correo_estado')({ idReg: 'X', fields: {} })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 12. pgrl-catalogos.ts — catch con Error genérico (pgrl completar)
+// ---------------------------------------------------------------------------
+
+describe('tool catch branches — pgrl-catalogos.ts (pgrl completar)', () => {
+  afterEach(() => {
+    nock.cleanAll();
+    vi.restoreAllMocks();
+  });
+
+  it('list_delegaciones_v1 — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listDelegacionesV1').mockRejectedValueOnce(new Error('timeout'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPgrlCatalogosTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_delegaciones_v1')({ page: 1, items: 20 })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('get_delegacion_v1 — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'getDelegacionV1').mockRejectedValueOnce(new Error('timeout'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPgrlCatalogosTools(server, client);
+    const result = (await getHandler(server, 'freematica_get_delegacion_v1')({ idReg: 'X' })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('get_configuracion_usuario — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'getConfiguracionUsuario').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPgrlCatalogosTools(server, client);
+    const result = (await getHandler(server, 'freematica_get_configuracion_usuario')({ idReg: 'X' })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('list_auditoria_procesos — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listAuditoriaProcesos').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPgrlCatalogosTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_auditoria_procesos')({ page: 1, items: 20 })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('get_tipo_impuesto — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'getTipoImpuesto').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPgrlCatalogosTools(server, client);
+    const result = (await getHandler(server, 'freematica_get_tipo_impuesto')({ idReg: 'X' })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('list_usuarios_satelite — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listUsuariosSatelite').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPgrlCatalogosTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_usuarios_satelite')({ page: 1, items: 20 })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 13. pgrl-instaladores.ts — catch con Error genérico (pgrl completar)
+// ---------------------------------------------------------------------------
+
+describe('tool catch branches — pgrl-instaladores.ts (pgrl completar)', () => {
+  afterEach(() => {
+    nock.cleanAll();
+    vi.restoreAllMocks();
+  });
+
+  it('list_instaladores — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listInstaladores').mockRejectedValueOnce(new Error('timeout'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPgrlInstaladoresTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_instaladores')({ page: 1, items: 20 })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('get_parte_instalacion — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'getParteInstalacion').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPgrlInstaladoresTools(server, client);
+    const result = (await getHandler(server, 'freematica_get_parte_instalacion')({ idReg: 'X' })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('create_instalador_propuesta_compra — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'createInstaladorPropuestaCompra').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPgrlInstaladoresTools(server, client, { enableWrites: true });
+    const result = (await getHandler(server, 'freematica_create_instalador_propuesta_compra')({ idInstalador: 'X', fields: {} })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 14. pgrl-calendarios-festivos.ts — catch con Error genérico (pgrl completar)
+// ---------------------------------------------------------------------------
+
+describe('tool catch branches — pgrl-calendarios-festivos.ts (pgrl completar)', () => {
+  afterEach(() => {
+    nock.cleanAll();
+    vi.restoreAllMocks();
+  });
+
+  it('list_calen_festivos — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listCalenFestivos').mockRejectedValueOnce(new Error('timeout'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPgrlCalendariosFestivosTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_calen_festivos')({ page: 1, items: 20 })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('update_calen_festivo — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'getCalenFestivo').mockRejectedValueOnce(new Error('network error'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPgrlCalendariosFestivosTools(server, client, { enableWrites: true });
+    const result = (await getHandler(server, 'freematica_update_calen_festivo')({ idReg: 'X', fields: {} })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 15. pgrl-cargos-clientes.ts — catch con Error genérico (pgrl completar)
+// ---------------------------------------------------------------------------
+
+describe('tool catch branches — pgrl-cargos-clientes.ts (pgrl completar)', () => {
+  afterEach(() => {
+    nock.cleanAll();
+    vi.restoreAllMocks();
+  });
+
+  it('list_cargos_clientes — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listCargosClientes').mockRejectedValueOnce(new Error('timeout'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPgrlCargosClientesTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_cargos_clientes')({ page: 1, items: 20 })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('get_cargo_cliente — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'getCargoCliente').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPgrlCargosClientesTools(server, client);
+    const result = (await getHandler(server, 'freematica_get_cargo_cliente')({ idReg: 'X' })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 16. proveedores.ts (v1 + write) — catch con Error genérico (pgrl completar)
+// ---------------------------------------------------------------------------
+
+describe('tool catch branches — proveedores.ts (pgrl completar)', () => {
+  afterEach(() => {
+    nock.cleanAll();
+    vi.restoreAllMocks();
+  });
+
+  it('list_proveedores_v1 — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listProveedoresV1').mockRejectedValueOnce(new Error('timeout'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerProveedoresTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_proveedores_v1')({ page: 1, items: 20 })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('create_proveedor — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'createProveedor').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerProveedoresTools(server, client, { enableWrites: true });
+    const result = (await getHandler(server, 'freematica_create_proveedor')({ fields: {} })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('update_proveedor — catches generic Error (thrown by getProveedor)', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'getProveedor').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerProveedoresTools(server, client, { enableWrites: true });
+    const result = (await getHandler(server, 'freematica_update_proveedor')({ idReg: 'X', fields: {} })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 17. clientes.ts (v1) — catch con Error genérico (pgrl completar)
+// ---------------------------------------------------------------------------
+
+describe('tool catch branches — clientes.ts v1 (pgrl completar)', () => {
+  afterEach(() => {
+    nock.cleanAll();
+    vi.restoreAllMocks();
+  });
+
+  it('list_clientes_v1 — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listClientesV1').mockRejectedValueOnce(new Error('timeout'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerClientesTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_clientes_v1')({ page: 1, items: 20 })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('get_cliente_v1 — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'getClienteV1').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerClientesTools(server, client);
+    const result = (await getHandler(server, 'freematica_get_cliente_v1')({ idReg: 'X' })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 18. contactos-clientes.ts (v1) — catch con Error genérico (pgrl completar)
+// ---------------------------------------------------------------------------
+
+describe('tool catch branches — contactos-clientes.ts v1 (pgrl completar)', () => {
+  afterEach(() => {
+    nock.cleanAll();
+    vi.restoreAllMocks();
+  });
+
+  it('list_contactos_clientes_v1 — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listContactosClientesV1').mockRejectedValueOnce(new Error('timeout'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerContactosClientesTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_contactos_clientes_v1')({ page: 1, items: 20 })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('get_contacto_cliente — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'getContactoCliente').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerContactosClientesTools(server, client);
+    const result = (await getHandler(server, 'freematica_get_contacto_cliente')({ idReg: 'X' })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 19. albaranes.ts — catch con Error genérico (Fase 7)
+// ---------------------------------------------------------------------------
+
+describe('tool catch branches — albaranes.ts Fase 7', () => {
+  afterEach(() => {
+    nock.cleanAll();
+    vi.restoreAllMocks();
+  });
+
+  it('list_albaranes_factura — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listAlbaranesFactura').mockRejectedValueOnce(new Error('timeout'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerAlbaranesTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_albaranes_factura')({ page: 1, items: 20 })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('list_resultados_facturacion — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listResultadosFacturacion').mockRejectedValueOnce(new Error('timeout'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerAlbaranesTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_resultados_facturacion')({ page: 1, items: 20 })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('list_naturalezas_abono — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listServiciosPvss').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerAlbaranesTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_naturalezas_abono')({ page: 1, items: 20 })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('get_albaran_factura — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'getAlbaranFactura').mockRejectedValueOnce(new Error('timeout'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerAlbaranesTools(server, client);
+    const result = (await getHandler(server, 'freematica_get_albaran_factura')({ id: 'X' })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 20. habilitaciones.ts — catch con Error genérico (Fase 7)
+// ---------------------------------------------------------------------------
+
+describe('tool catch branches — habilitaciones.ts Fase 7', () => {
+  afterEach(() => {
+    nock.cleanAll();
+    vi.restoreAllMocks();
+  });
+
+  it('get_solicitud_material — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'getSolicitudMaterial').mockRejectedValueOnce(new Error('timeout'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerHabilitacionesTools(server, client);
+    const result = (await getHandler(server, 'freematica_get_solicitud_material')({ idReg: 'X' })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('actualizar_baja_habilitaciones_personal — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'actualizarBajaHabilitacionesPersonal').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerHabilitacionesTools(server, client, { enableWrites: true });
+    const result = (await getHandler(server, 'freematica_actualizar_baja_habilitaciones_personal')({ datos: [] })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('actualizar_alta_habilitaciones_servicios — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'actualizarAltaHabilitacionesServicios').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerHabilitacionesTools(server, client, { enableWrites: true });
+    const result = (await getHandler(server, 'freematica_actualizar_alta_habilitaciones_servicios')({ datos: [] })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('actualizar_baja_habilitaciones_servicios — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'actualizarBajaHabilitacionesServicios').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerHabilitacionesTools(server, client, { enableWrites: true });
+    const result = (await getHandler(server, 'freematica_actualizar_baja_habilitaciones_servicios')({ datos: [] })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 21. cuadrantes.ts — catch con Error genérico (Fase 7 — nuevas tools de lectura)
+// ---------------------------------------------------------------------------
+
+describe('tool catch branches — cuadrantes.ts Fase 7 (nuevas tools de lectura)', () => {
+  afterEach(() => {
+    nock.cleanAll();
+    vi.restoreAllMocks();
+  });
+
+  it('list_inspecciones — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listCuadrantes').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerCuadrantesTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_inspecciones')({ page: 1, items: 20 })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('list_plantillas — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listCuadrantes').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerCuadrantesTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_plantillas')({ page: 1, items: 20 })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('list_normas — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listCuadrantes').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerCuadrantesTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_normas')({ page: 1, items: 20 })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('list_rutas_gestion — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listCuadrantes').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerCuadrantesTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_rutas_gestion')({ page: 1, items: 20 })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('list_rutas_planificacion — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listCuadrantes').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerCuadrantesTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_rutas_planificacion')({ page: 1, items: 20 })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('list_acompanante_ruta — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listCuadrantes').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerCuadrantesTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_acompanante_ruta')({ page: 1, items: 20 })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('get_computos_pers_h — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'getComputosPersonasH').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerCuadrantesTools(server, client);
+    const result = (await getHandler(server, 'freematica_get_computos_pers_h')({ idReg: 'X' })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('create_computo_pers — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'createComputoPers').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerCuadrantesTools(server, client, { enableWrites: true });
+    const result = (await getHandler(server, 'freematica_create_computo_pers')({})) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('update_computo_pers — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'updateComputoPers').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerCuadrantesTools(server, client, { enableWrites: true });
+    const result = (await getHandler(server, 'freematica_update_computo_pers')({ idReg: 'X' })) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+
+  it('create_computo_pers_h — catches generic Error', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'createComputoPersH').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerCuadrantesTools(server, client, { enableWrites: true });
+    const result = (await getHandler(server, 'freematica_create_computo_pers_h')({})) as {
+      content: { type: string; text: string }[]; isError?: boolean;
+    };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toBe('unexpected_error');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Fase 8 — módulos pequeños
+// ---------------------------------------------------------------------------
+
+describe('coverage-gaps Fase 8 — non-FreematicaError catch branches', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  // pett reads
+  it('non-FreematicaError en freematica_list_pett_peticiones_serv', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listPettPeticionesServ').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPettTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_pett_peticiones_serv')({ page: 1, items: 20 })) as { content: { type: string; text: string }[]; isError?: boolean; };
+    expect(result.isError).toBe(true);
+  });
+
+  it('non-FreematicaError en freematica_list_pett_peticiones_serv_perso', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listPettPeticionesServPerso').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPettTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_pett_peticiones_serv_perso')({ page: 1, items: 20 })) as { content: { type: string; text: string }[]; isError?: boolean; };
+    expect(result.isError).toBe(true);
+  });
+
+  it('non-FreematicaError en freematica_list_pett_ofertas', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listPettOfertas').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPettTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_pett_ofertas')({ page: 1, items: 20 })) as { content: { type: string; text: string }[]; isError?: boolean; };
+    expect(result.isError).toBe(true);
+  });
+
+  it('non-FreematicaError en freematica_list_pett_partes_ett_c', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listPettPartesEttC').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPettTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_pett_partes_ett_c')({ page: 1, items: 20 })) as { content: { type: string; text: string }[]; isError?: boolean; };
+    expect(result.isError).toBe(true);
+  });
+
+  // pett writes
+  it('non-FreematicaError en freematica_create_pett_peticion_serv', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'createPettPeticionServ').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPettTools(server, client, { enableWrites: true });
+    const result = (await getHandler(server, 'freematica_create_pett_peticion_serv')({})) as { content: { type: string; text: string }[]; isError?: boolean; };
+    expect(result.isError).toBe(true);
+  });
+
+  it('non-FreematicaError en freematica_update_pett_peticion_serv', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'updatePettPeticionServ').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPettTools(server, client, { enableWrites: true });
+    const result = (await getHandler(server, 'freematica_update_pett_peticion_serv')({ idReg: 'X' })) as { content: { type: string; text: string }[]; isError?: boolean; };
+    expect(result.isError).toBe(true);
+  });
+
+  it('non-FreematicaError en freematica_update_pett_peticion_serv_duplicar', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'updatePettPeticionServDuplicar').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPettTools(server, client, { enableWrites: true });
+    const result = (await getHandler(server, 'freematica_update_pett_peticion_serv_duplicar')({ idReg: 'X' })) as { content: { type: string; text: string }[]; isError?: boolean; };
+    expect(result.isError).toBe(true);
+  });
+
+  // pkai
+  it('non-FreematicaError en freematica_list_pkai_historicos_v1', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listPkaiHistoricosV1').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPkaiTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_pkai_historicos_v1')({ page: 1, items: 20 })) as { content: { type: string; text: string }[]; isError?: boolean; };
+    expect(result.isError).toBe(true);
+  });
+
+  it('non-FreematicaError en freematica_create_pkai_marcaje', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'createPkaiMarcaje').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPkaiTools(server, client, { enableWrites: true });
+    const result = (await getHandler(server, 'freematica_create_pkai_marcaje')({})) as { content: { type: string; text: string }[]; isError?: boolean; };
+    expect(result.isError).toBe(true);
+  });
+
+  // pedv
+  it('non-FreematicaError en freematica_list_pedv_pedidos', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listPedvPedidos').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPedvTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_pedv_pedidos')({ page: 1, items: 20 })) as { content: { type: string; text: string }[]; isError?: boolean; };
+    expect(result.isError).toBe(true);
+  });
+
+  it('non-FreematicaError en freematica_create_pedv_pedido_servir', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'createPedvPedidoServir').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPedvTools(server, client, { enableWrites: true });
+    const result = (await getHandler(server, 'freematica_create_pedv_pedido_servir')({ idReg: 'X' })) as { content: { type: string; text: string }[]; isError?: boolean; };
+    expect(result.isError).toBe(true);
+  });
+
+  // pfree
+  it('non-FreematicaError en freematica_list_pfree_ips', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listPfreeIps').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPfreeTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_pfree_ips')({ page: 1, items: 20 })) as { content: { type: string; text: string }[]; isError?: boolean; };
+    expect(result.isError).toBe(true);
+  });
+
+  it('non-FreematicaError en freematica_get_pfree_ip', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'getPfreeIp').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPfreeTools(server, client);
+    const result = (await getHandler(server, 'freematica_get_pfree_ip')({ idReg: 'X' })) as { content: { type: string; text: string }[]; isError?: boolean; };
+    expect(result.isError).toBe(true);
+  });
+
+  // pdir
+  it('non-FreematicaError en freematica_list_pdir_csm_indicador', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listPdirCsmIndicador').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPdirTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_pdir_csm_indicador')({ page: 1, items: 20 })) as { content: { type: string; text: string }[]; isError?: boolean; };
+    expect(result.isError).toBe(true);
+  });
+
+  it('non-FreematicaError en freematica_get_pdir_csm_indicador', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'getPdirCsmIndicador').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPdirTools(server, client);
+    const result = (await getHandler(server, 'freematica_get_pdir_csm_indicador')({ idReg: 'X' })) as { content: { type: string; text: string }[]; isError?: boolean; };
+    expect(result.isError).toBe(true);
+  });
+
+  // pgdoc
+  it('non-FreematicaError en freematica_list_pgdoc_edocs', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listPgdocEdocs').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPgdocTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_pgdoc_edocs')({ page: 1, items: 20 })) as { content: { type: string; text: string }[]; isError?: boolean; };
+    expect(result.isError).toBe(true);
+  });
+
+  // pcuo
+  it('non-FreematicaError en freematica_list_pcuo_beneficiarios', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listPcuoBeneficiarios').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPcuoTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_pcuo_beneficiarios')({ page: 1, items: 20 })) as { content: { type: string; text: string }[]; isError?: boolean; };
+    expect(result.isError).toBe(true);
+  });
+
+  it('non-FreematicaError en freematica_create_pcuo_beneficiario', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'createPcuoBeneficiario').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPcuoTools(server, client, { enableWrites: true });
+    const result = (await getHandler(server, 'freematica_create_pcuo_beneficiario')({})) as { content: { type: string; text: string }[]; isError?: boolean; };
+    expect(result.isError).toBe(true);
+  });
+
+  // mcom
+  it('non-FreematicaError en freematica_list_mcom_usuarios', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listMcomUsuarios').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerMcomTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_mcom_usuarios')({ page: 1, items: 20 })) as { content: { type: string; text: string }[]; isError?: boolean; };
+    expect(result.isError).toBe(true);
+  });
+
+  it('non-FreematicaError en freematica_create_mcom_usuario', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'createMcomUsuario').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerMcomTools(server, client, { enableWrites: true });
+    const result = (await getHandler(server, 'freematica_create_mcom_usuario')({})) as { content: { type: string; text: string }[]; isError?: boolean; };
+    expect(result.isError).toBe(true);
+  });
+
+  // ppde
+  it('non-FreematicaError en freematica_list_ppde_solicitud_vacaciones', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'listPpdeSolicitudVacaciones').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPpdeTools(server, client);
+    const result = (await getHandler(server, 'freematica_list_ppde_solicitud_vacaciones')({ page: 1, items: 20 })) as { content: { type: string; text: string }[]; isError?: boolean; };
+    expect(result.isError).toBe(true);
+  });
+
+  it('non-FreematicaError en freematica_update_ppde_solicitud_vacacion', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'updatePpdeSolicitudVacacion').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPpdeTools(server, client, { enableWrites: true });
+    const result = (await getHandler(server, 'freematica_update_ppde_solicitud_vacacion')({ idReg: 'X' })) as { content: { type: string; text: string }[]; isError?: boolean; };
+    expect(result.isError).toBe(true);
+  });
+
+  it('non-FreematicaError en freematica_create_ppde_recordatorio_firma', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'createPpdeRecordatorioFirma').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPpdeTools(server, client, { enableWrites: true });
+    const result = (await getHandler(server, 'freematica_create_ppde_recordatorio_firma')({})) as { content: { type: string; text: string }[]; isError?: boolean; };
+    expect(result.isError).toBe(true);
+  });
+
+  // comp
+  it('non-FreematicaError en freematica_create_comp_albaran_compra', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'createCompAlbaranCompra').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerCompTools(server, client, { enableWrites: true });
+    const result = (await getHandler(server, 'freematica_create_comp_albaran_compra')({})) as { content: { type: string; text: string }[]; isError?: boolean; };
+    expect(result.isError).toBe(true);
+  });
+
+  it('non-FreematicaError en freematica_create_comp_registro_gastos_contrato', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'createCompRegistroGastosContrato').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerCompTools(server, client, { enableWrites: true });
+    const result = (await getHandler(server, 'freematica_create_comp_registro_gastos_contrato')({})) as { content: { type: string; text: string }[]; isError?: boolean; };
+    expect(result.isError).toBe(true);
+  });
+
+  // psel
+  it('non-FreematicaError en freematica_create_psel_candidato', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'createPselCandidato').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPselTools(server, client, { enableWrites: true });
+    const result = (await getHandler(server, 'freematica_create_psel_candidato')({})) as { content: { type: string; text: string }[]; isError?: boolean; };
+    expect(result.isError).toBe(true);
+  });
+
+  // ptes
+  it('non-FreematicaError en freematica_create_ptes_importar_fichero_n43', async () => {
+    const client = new FreematicaClient({ baseUrl: BASE_URL, authHeaders: AUTH_HEADERS });
+    vi.spyOn(client, 'createPtesImportarFicheroN43').mockRejectedValueOnce(new Error('network'));
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    registerPtesTools(server, client, { enableWrites: true });
+    const result = (await getHandler(server, 'freematica_create_ptes_importar_fichero_n43')({})) as { content: { type: string; text: string }[]; isError?: boolean; };
+    expect(result.isError).toBe(true);
   });
 });

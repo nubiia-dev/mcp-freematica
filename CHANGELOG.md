@@ -2,6 +2,560 @@
 
 Todas las versiones notables del paquete `@nubiia/mcp-freematica` se documentan aquí. Sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [SemVer](https://semver.org/lang/es/).
 
+## [0.11.3] — 2026-12-29
+
+### Dependencias sin vulnerabilidades conocidas
+
+Sin cambios funcionales en las herramientas.
+
+#### Security
+
+- `npm audit fix` sobre dependencias transitivas de producción, que `npm audit` marcaba con 1 vulnerabilidad crítica, 3 altas y 2 moderadas: `cross-spawn` 7.1.2, `axios` 1.23.0, `body-parser` 1.20.9 / 2.4.0, `follow-redirects` 1.16.3, `hono` 4.13.28 y `@hono/node-server` 2.1.13. Solo cambia `package-lock.json`; ninguna sube de versión mayor.
+
+## [0.11.2] — 2026-10-22
+
+### Alta en el MCP Registry
+
+#### Added
+
+- El servidor se publica en el **MCP Registry** como `io.github.nubiia-dev/mcp-freematica`. Se añaden `server.json` (esquema 2025-10-17, con las variables de autenticación necesarias) y `mcpName` en `package.json`. `release.yml` publica en el registro por OIDC justo después de npm.
+
+## [0.11.1] — 2026-10-22
+
+### Publicación por npm Trusted Publishing y dependencias al día
+
+Sin cambios funcionales en las herramientas.
+
+#### Changed
+
+- La publicación en npm se hace por **Trusted Publishing (OIDC)** desde `release.yml` (antes `publish.yml`), sin `NPM_TOKEN` y con **provenance**. El workflow actualiza npm a ≥ 11.5.1 antes de publicar.
+- Lockfile regenerado: `@modelcontextprotocol/sdk` 1.32.1 y versiones parcheadas de `axios`, `fast-uri`, `hono` e `ip-address`.
+- El paso de auditoría de CI y de publicación revisa solo las dependencias de producción (`npm audit --omit=dev`), que son las que se publican. `vitest` se queda en 3.x hasta que se recalibren los umbrales de cobertura para vitest 4.
+
+#### Security
+
+- `npm audit --omit=dev --audit-level=high` da 0 vulnerabilidades. Avisos nuevos de axios, fast-uri y el SDK de MCP habían roto el paso de auditoría.
+
+## [0.11.0] — 2026-08-14
+
+### Cobertura completa de la API de Freemática (lectura y escritura)
+
+Programa de 8 fases que lleva el MCP a cubrir **toda la API de Freemática en lectura y escritura, excepto Nóminas (`pnom`)**. Se pasa de ~105 a más de 400 herramientas. Las herramientas de escritura (`create`/`update`) se registran solo con `FREEMATICA_ENABLE_WRITES=true` y dejan log de auditoría; **no se implementan borrados (DELETE)** por diseño. Se descartan de forma intencional las utilidades que no son dato de negocio (logins de aplicación, flujos IVR/telefonía, webhooks de firma electrónica y descargas binarias), documentadas en cada módulo. Cada fase se detalla a continuación por módulo.
+
+### Fase 8: módulos pequeños (pett, pkai, pedv, pfree, pdir, pgdoc, pcuo, mcom, ppde, comp, psel, ptes)
+
+### Nuevos módulos — 12 dominios adicionales
+
+Implementa 12 módulos que cubren ETT, fichajes KAIROS, pedidos venta portal, IPs, indicadores CSM, documentos electrónicos, beneficiarios/partes, usuarios comunicaciones, portal empleado, compras, selección y tesorería. Se añaden **29 tools de lectura** y **26 tools de escritura** (condicionadas a `FREEMATICA_ENABLE_WRITES=true`).
+
+#### Added (lectura — 29 tools)
+
+- **pett**: `freematica_list_pett_peticiones_serv`, `freematica_list_pett_peticiones_serv_perso`, `freematica_list_pett_ofertas`, `freematica_list_pett_partes_ett_c`
+- **pkai**: `freematica_list_pkai_historicos_v1`, `freematica_list_pkai_historicos_v2`, `freematica_list_pkai_tipos_marcajes`
+- **pedv**: `freematica_list_pedv_pedidos`, `freematica_list_pedv_pedidos_lineas`
+- **pfree**: `freematica_list_pfree_ips`, `freematica_list_pfree_ips_erp`, `freematica_get_pfree_ip`, `freematica_get_pfree_ip_erp`
+- **pdir**: `freematica_list_pdir_csm_grupo_indicador`, `freematica_list_pdir_csm_indicador`, `freematica_get_pdir_csm_indicador`
+- **pgdoc**: `freematica_list_pgdoc_edocs`
+- **pcuo**: `freematica_list_pcuo_beneficiarios`, `freematica_get_pcuo_beneficiario`, `freematica_list_pcuo_partes`, `freematica_get_pcuo_parte`
+- **mcom**: `freematica_list_mcom_usuarios`, `freematica_get_mcom_usuario`
+- **ppde**: `freematica_list_ppde_configuracion_acceso_usuario`, `freematica_get_ppde_configuracion_acceso_usuario`, `freematica_list_ppde_personal_doc`, `freematica_get_ppde_personal_doc`, `freematica_list_ppde_solicitud_vacaciones`, `freematica_get_ppde_solicitud_vacacion`
+
+#### Added (escritura — 26 tools, requieren `FREEMATICA_ENABLE_WRITES=true`)
+
+- **pett**: `freematica_create_pett_peticion_serv`, `freematica_create_pett_peticion_serv_perso`, `freematica_update_pett_peticion_serv`, `freematica_update_pett_peticion_serv_perso_estado`, `freematica_update_pett_peticion_serv_duplicar`, `freematica_create_pett_gestion_partes_ett_c`, `freematica_update_pett_proceso_servicio_fin`, `freematica_update_pett_proceso_servicio`, `freematica_update_pett_proceso_servicio_prorroga`
+- **pkai**: `freematica_create_pkai_marcaje`
+- **pedv**: `freematica_create_pedv_pedido_servir`, `freematica_update_pedv_servir_pedido_v2`
+- **pcuo**: `freematica_create_pcuo_beneficiario`, `freematica_update_pcuo_beneficiario`, `freematica_create_pcuo_parte`, `freematica_update_pcuo_parte`
+- **mcom**: `freematica_create_mcom_usuario`, `freematica_update_mcom_usuario`
+- **ppde**: `freematica_update_ppde_solicitud_vacacion`, `freematica_create_ppde_recordatorio_firma`
+- **comp**: `freematica_create_comp_albaran_compra`, `freematica_create_comp_registro_gastos_contrato`
+- **psel**: `freematica_create_psel_candidato`
+- **ptes**: `freematica_create_ptes_importar_fichero_n43`
+
+---
+
+### Fase 7: escrituras pvss/pven/pcmp/peqv/pcon + nuevas lecturas
+
+### Módulos `pvss`, `pven`, `pcmp`, `peqv`, `pcon` (escrituras y lecturas adicionales)
+
+Rellena los huecos de escritura y lectura pendientes en 5 módulos ya cubiertos parcialmente. Se añaden **9 tools de solo lectura** y **22 tools de escritura** (condicionadas a `FREEMATICA_ENABLE_WRITES=true`). Descartado: `POST /pvss/v1/control/entrada` (login de app, fuera de alcance MCP).
+
+#### Added (lectura — 9 tools nuevas)
+
+- **`freematica_list_campos_estadisticos`** — `GET /pvss/v2/campos-estadisticos`. Lista de campos estadísticos de cuadrantes.
+- **`freematica_list_inspecciones`** — `GET /pvss/v2/inspecciones`. Lista de inspecciones.
+- **`freematica_list_plantillas`** — `GET /pvss/v2/plantillas`. Lista de plantillas de cuadrantes.
+- **`freematica_list_normas`** — `GET /pvss/v2/normas`. Lista de normas.
+- **`freematica_list_rutas_gestion`** — `GET /pvss/v1/rutas-gestion`. Lista de gestión de rutas.
+- **`freematica_list_rutas_planificacion`** — `GET /pvss/v1/rutas-planificacion`. Lista de planificación de rutas.
+- **`freematica_list_acompanante_ruta`** — `GET /pvss/v2/acompanante-ruta`. Lista de acompañantes en ruta.
+- **`freematica_list_naturalezas_abono`** — `GET /pven/v1/naturalezas-abono`. Lista de naturalezas de abono de ventas.
+- **`freematica_list_propuestas_compra`** — `GET /pcmp/v1/propuestas`. Lista de propuestas de compra.
+- **`freematica_list_solicitudes_material`** — `GET /peqv/v2/solicitud-material`. Lista de solicitudes de material.
+- **`freematica_get_solicitud_material`** — `GET /peqv/v2/solicitud-material/{idreg}`. Detalle de una solicitud de material.
+
+#### Added (escritura — 22 tools nuevas, requieren `FREEMATICA_ENABLE_WRITES=true`)
+
+**pvss — cómputos de persona:**
+
+- **`freematica_create_computo_pers`** — `POST /pvss/v2/computos-pers`. Alta de cómputo de persona.
+- **`freematica_update_computo_pers`** — `PUT /pvss/v2/computos-pers/:idReg`. Actualización de cómputo de persona.
+- **`freematica_create_computo_pers_h`** — `POST /pvss/v2/computos-pers-h`. Alta de detalle de cómputo de persona.
+
+**pvss — cuadrantes y campos:**
+
+- **`freematica_update_cuadrante`** — `PUT /pvss/v2/cuadrante/:idReg`. Actualizar datos de un cuadrante.
+- **`freematica_create_campo_estadistico`** — `POST /pvss/v2/campos-estadisticos`. Graba un nuevo campo estadístico.
+- **`freematica_update_campo_estadistico`** — `PUT /pvss/v2/campos-estadisticos/:idReg`. Modifica un campo estadístico.
+- **`freematica_create_informe_control`** — `POST /pvss/v2/informes-control`. Inserta informes de control.
+- **`freematica_update_servicio_fch_fin`** — `PUT /pvss/v2/servicios-fch-fin/:idReg`. Actualizar fecha fin de servicio.
+
+**pven — albaranes de venta:**
+
+- **`freematica_create_albaran_venta`** — `POST /pven/v2/albaranes-ventas`. Alta de albarán de venta.
+- **`freematica_update_albaran_fch_traspaso_ext`** — `PUT /pven/v2/albaranes-ventas-fechatraspasoext/:idReg`. Modificación fecha traspaso externo de albarán.
+
+**pven — facturas electrónicas:**
+
+- **`freematica_create_factura_estado`** — `POST /pven/v1/facturas/estados`. Actualizar datos AAPP/EDICOM de factura.
+- **`freematica_update_factura_electronica_v1`** — `PUT /pven/v1/facturas/:idreg`. Actualizar factura electrónica (v1).
+- **`freematica_update_factura_electronica_v2`** — `PUT /pven/v2/facturas/:idreg`. Actualizar factura electrónica (v2).
+- **`freematica_update_factura_leido`** — `PUT /pven/v1/facturas/:idreg/leido`. Marcar factura electrónica como leída.
+
+**pcmp — compras:**
+
+- **`freematica_update_factura_compra`** — `PUT /pcmp/v2/facturas-compras/:idReg`. Actualizar fecha exportado de factura de compra.
+- **`freematica_update_pedido_fechas`** — `PUT /pcmp/v2/pedidos-fechas/:idreg`. Actualizar fechas de entrega/enviado/conforme de pedido.
+- **`freematica_recibir_pedido`** — `PUT /pcmp/v2/control/recibir-pedidos/:idReg`. Recibir pedido de compra.
+- **`freematica_create_propuesta_compra`** — `POST /pcmp/v1/propuestas`. Crear propuesta de compra.
+
+**peqv — habilitaciones CAE:**
+
+- **`freematica_actualizar_alta_habilitaciones_personal`** — `PUT /peqv/v2/habilitaciones/personal/actualizar/alta`. Comunicar actualización de altas de licencias de personal.
+- **`freematica_actualizar_baja_habilitaciones_personal`** — `PUT /peqv/v2/habilitaciones/personal/actualizar/baja`. Comunicar actualización de bajas de licencias de personal.
+- **`freematica_actualizar_alta_habilitaciones_servicios`** — `PUT /peqv/v2/habilitaciones/servicios/actualizar/alta`. Comunicar actualización de altas de servicios.
+- **`freematica_actualizar_baja_habilitaciones_servicios`** — `PUT /peqv/v2/habilitaciones/servicios/actualizar/baja`. Comunicar actualización de bajas de servicios.
+- **`freematica_create_solicitud_material`** — `POST /peqv/v2/solicitud-material`. Crear solicitud de material.
+
+**pcon — contabilidad:**
+
+- **`freematica_import_asientos`** — `POST /pcon/v2/import-asientos`. Insertar nuevo asiento contable en borrador.
+
+---
+
+### módulo pgrl completado: correo, calendarios festivos, catálogos, instaladores, proveedores escritura
+
+### Módulo `pgrl` (completar)
+
+Completación del módulo `/pgrl/` de la API de Freemática. Se añaden **55 tools de solo lectura** y **14 tools de escritura** (condicionadas a `FREEMATICA_ENABLE_WRITES=true`). Cubre correos v1/v2, calendarios festivos, catálogos dedicados (delegaciones, empresas, geográficos, series, bancos, tipos de impuestos, usuarios, auditoría), instaladores, cargos de clientes, y escrituras de proveedores y localizaciones de pago de proveedores.
+
+También se extienden los módulos existentes con endpoints v1 y detalles individuales de localizaciones.
+
+#### Added (lectura — 55 tools nuevas)
+
+- **`freematica_list_clientes_v1`** — `GET /pgrl/v1/clientes`. Lista paginada de clientes (v1). Preferir v2 para datos completos.
+- **`freematica_get_cliente_v1`** — `GET /pgrl/v1/clientes/{idReg}`. Detalle de cliente (v1).
+- **`freematica_list_contactos_clientes_v1`** — `GET /pgrl/v1/contactos-clientes`. Lista paginada de contactos de clientes (v1).
+- **`freematica_get_contacto_cliente`** — `GET /pgrl/v1/contactos-clientes/{idReg}`. Detalle de un contacto de cliente.
+- **`freematica_list_localizaciones_cobro_clientes_v1`** — `GET /pgrl/v1/localizaciones-cobro-clientes`. Lista paginada de localizaciones de cobro (v1).
+- **`freematica_get_localizacion_cobro_cliente`** — `GET /pgrl/v1/localizaciones-cobro-clientes/{idReg}`. Detalle de localización de cobro (v1).
+- **`freematica_get_localizacion_cobro_cliente_v2`** — `GET /pgrl/v2/localizaciones-cobro-clientes/{idReg}`. Detalle de localización de cobro (v2).
+- **`freematica_list_localizaciones_envio_clientes_v1`** — `GET /pgrl/v1/localizaciones-envio-clientes`. Lista paginada (v1).
+- **`freematica_get_localizacion_envio_cliente`** — `GET /pgrl/v1/localizaciones-envio-clientes/{idReg}`. Detalle (v1).
+- **`freematica_get_localizacion_envio_cliente_v2`** — `GET /pgrl/v2/localizaciones-envio-clientes/{idReg}`. Detalle (v2).
+- **`freematica_get_localizacion_factura_cliente`** — `GET /pgrl/v1/localizaciones-factura-clientes/{idReg}`. Detalle (v1).
+- **`freematica_list_localizaciones_servicio_clientes_v1`** — `GET /pgrl/v1/localizaciones-servicio-clientes`. Lista paginada (v1).
+- **`freematica_get_localizacion_servicio_cliente`** — `GET /pgrl/v1/localizaciones-servicio-clientes/{idReg}`. Detalle (v1).
+- **`freematica_get_localizacion_servicio_cliente_v2`** — `GET /pgrl/v2/localizaciones-servicio-clientes/{idReg}`. Detalle (v2).
+- **`freematica_list_localizaciones_pago_proveedores_v1`** — `GET /pgrl/v1/localizaciones-pago-proveedores`. Lista paginada (v1).
+- **`freematica_get_localizacion_pago_proveedor`** — `GET /pgrl/v1/localizaciones-pago-proveedores/{idReg}`. Detalle (v1).
+- **`freematica_get_localizacion_pago_proveedor_v2`** — `GET /pgrl/v2/localizaciones-pago-proveedores/{idReg}`. Detalle (v2).
+- **`freematica_list_proveedores_v1`** — `GET /pgrl/v1/proveedores`. Lista paginada de proveedores (v1).
+- **`freematica_list_cargos_clientes`** — `GET /pgrl/v2/cargos-clientes`. Lista paginada de cargos de clientes.
+- **`freematica_get_cargo_cliente`** — `GET /pgrl/v2/cargos-clientes/{idReg}`. Detalle de un cargo de cliente.
+- **`freematica_list_calen_festivos`** — `GET /pgrl/v2/calen-festivos`. Lista paginada de calendarios festivos.
+- **`freematica_get_calen_festivo`** — `GET /pgrl/v2/calen-festivos/{idReg}`. Detalle de un calendario festivo.
+- **`freematica_list_delegaciones_v1`** — `GET /pgrl/v1/delegaciones`. Lista paginada de delegaciones (v1).
+- **`freematica_get_delegacion_v1`** — `GET /pgrl/v1/delegaciones/{idReg}`. Detalle de delegación (v1).
+- **`freematica_list_delegaciones_agrupcod`** — `GET /pgrl/v1/delegaciones/agrupcod`. Delegaciones agrupadas por código.
+- **`freematica_list_delegaciones_v2`** — `GET /pgrl/v2/delegaciones`. Lista paginada de delegaciones (v2).
+- **`freematica_get_delegacion_v2`** — `GET /pgrl/v2/delegaciones/{idReg}`. Detalle de delegación (v2).
+- **`freematica_list_empresas`** — `GET /pgrl/v1/empresas`. Lista paginada de empresas.
+- **`freematica_get_empresa`** — `GET /pgrl/v1/empresas/{idReg}`. Detalle de una empresa.
+- **`freematica_list_paises`** — `GET /pgrl/v1/paises`. Lista paginada de países.
+- **`freematica_list_provincias`** — `GET /pgrl/v1/provincias`. Lista paginada de provincias.
+- **`freematica_list_nacionalidades`** — `GET /pgrl/v1/nacionalidades`. Lista paginada de nacionalidades.
+- **`freematica_list_poblaciones`** — `GET /pgrl/v2/poblaciones`. Lista paginada de poblaciones.
+- **`freematica_get_poblacion`** — `GET /pgrl/v2/poblaciones/{idReg}`. Detalle de una población.
+- **`freematica_list_series`** — `GET /pgrl/v2/series`. Lista paginada de series (v2).
+- **`freematica_list_lineas_negocio`** — `GET /pgrl/v2/lineas-negocio`. Lista paginada de líneas de negocio.
+- **`freematica_list_bancos`** — `GET /pgrl/v2/bancos`. Lista paginada de bancos.
+- **`freematica_list_tipos_impuestos`** — `GET /pgrl/v2/tipos-impuestos`. Lista paginada de tipos de impuestos.
+- **`freematica_get_tipo_impuesto`** — `GET /pgrl/v2/tipos-impuestos/{idReg}`. Detalle de un tipo de impuesto.
+- **`freematica_list_usuarios_satelite`** — `GET /pgrl/v1/usuarios-satelite`. Lista paginada de usuarios satélite.
+- **`freematica_get_configuracion_usuario`** — `GET /pgrl/v1/configuracion-usuario/{idReg}`. Configuración de un usuario.
+- **`freematica_list_auditoria_procesos`** — `GET /pgrl/v2/auditoria-procesos`. Log de auditoría de procesos.
+- **`freematica_list_instaladores`** — `GET /pgrl/v1/instaladores`. Lista paginada de instaladores.
+- **`freematica_get_instalador`** — `GET /pgrl/v1/instaladores/{idReg}`. Detalle de un instalador.
+- **`freematica_get_instalador_stocks`** — `GET /pgrl/v1/instaladores/{idReg}/stocks`. Stocks de un instalador.
+- **`freematica_list_instalador_propuestas_compras`** — `GET /pgrl/v1/instaladores/{idReg}/propuestas-compras`. Propuestas de compra.
+- **`freematica_get_parte_instalacion`** — `GET /pgrl/v1/partes-instalacion/{idReg}`. Detalle de un parte de instalación.
+- **`freematica_list_correos`** — `GET /pgrl/v2/correos`. Lista paginada de correos (v2).
+- **`freematica_get_correo`** — `GET /pgrl/v2/correos/{idReg}`. Detalle de un correo (v2).
+- **`freematica_list_correos_destinatarios`** — `GET /pgrl/v2/correos/destinatarios`. Lista de destinatarios.
+- **`freematica_get_correos_totales`** — `GET /pgrl/v2/correos/totales`. Totales de correos.
+- **`freematica_list_correo_v1`** — `GET /pgrl/v1/correo`. Lista paginada de correos (v1).
+- **`freematica_verificar_mail`** — `GET /pgrl/v2/control/mail/verificar`. Verifica si un email es válido.
+- **`freematica_mailing_unsubscribe`** — `GET /pgrl/v1/mailing/unsubscribe/{idReg}`. Baja de mailing.
+- **`freematica_mailing_subscribe`** — `GET /pgrl/v1/mailing/subscribe/{idReg}`. Alta de mailing.
+
+#### Added (escritura — 14 tools nuevas, solo con `FREEMATICA_ENABLE_WRITES=true`)
+
+- **`freematica_create_proveedor`** — `POST /pgrl/v2/proveedores`. Alta de proveedor (campos nativos libres).
+- **`freematica_update_proveedor`** — `PUT /pgrl/v2/proveedores/{idReg}`. Actualización parcial de proveedor (fetch+merge).
+- **`freematica_create_localizacion_pago_proveedor`** — `POST /pgrl/v2/localizaciones-pago-proveedores`. Alta de localización de pago.
+- **`freematica_update_localizacion_pago_proveedor`** — `PUT /pgrl/v2/localizaciones-pago-proveedores/{idReg}`. Actualización parcial (fetch+merge v2).
+- **`freematica_create_calen_festivo`** — `POST /pgrl/v2/calen-festivos`. Alta de calendario festivo (body libre por campos nativos).
+- **`freematica_update_calen_festivo`** — `PUT /pgrl/v2/calen-festivos/{idReg}`. Actualización de calendario festivo (fetch+merge).
+- **`freematica_update_calen_festivo_det`** — `PUT /pgrl/v2/calen-festivos-det/{idReg}`. Actualización de detalle de calendario festivo.
+- **`freematica_create_instalador_propuesta_compra`** — `POST /pgrl/v1/instaladores/{idReg}/propuestas-compras`. Alta de propuesta de compra.
+- **`freematica_create_correo_v1`** — `POST /pgrl/v1/correo`. Alta de correo (v1).
+- **`freematica_create_correo`** — `POST /pgrl/v2/correos`. Alta de correo (v2).
+- **`freematica_update_correo_estado_v1`** — `PUT /pgrl/v1/correo/{idReg}/estado`. Actualización de estado de correo (v1).
+- **`freematica_update_correo_estado`** — `PUT /pgrl/v2/correos/{idReg}/estado`. Actualización de estado de correo (v2).
+
+---
+
+### módulo part (Inventario/Artículos) completo: lectura y escritura
+
+### Módulo `part` (Inventario/Artículos)
+
+Implementación completa del módulo `/part/` de la API de Freemática (Fase 5). Se añaden **14 tools de solo lectura** y **7 tools de escritura** (condicionadas a `FREEMATICA_ENABLE_WRITES=true`). Cubre costes de artículos, serie/lote, existencias (stocks-serie-lote), stocks por almacén, movimientos de stock, entradas de producción, albaranes de traspaso y tablas auxiliares de catálogo (familias, líneas, subfamilias).
+
+Se extiende también `src/tools/articulos.ts` con 2 tools de lectura (`list_costes`, `get_coste`) y 2 de escritura (`create_articulo`, `update_articulo`), que complementan las 3 tools preexistentes de ese módulo sin reemplazarlas.
+
+#### Added (lectura — 14 tools nuevas)
+
+- **`freematica_list_articulos_costes`** — `GET /part/v2/articulos-costes`. Lista paginada de costes de artículos.
+- **`freematica_get_articulo_coste`** — `GET /part/v2/articulos-costes/{idReg}`. Detalle de coste de un artículo.
+- **`freematica_list_articulos_serie_lote`** — `GET /part/v2/articulos-serie-lote`. Lista paginada de artículos con número de serie/lote.
+- **`freematica_get_articulo_serie_lote`** — `GET /part/v2/articulos-serie-lote/{idReg}`. Detalle de un artículo con número de serie/lote.
+- **`freematica_list_stocks_serie_lote`** — `GET /part/v2/stocks-serie-lote`. Lista paginada de existencias de artículos por serie/lote.
+- **`freematica_get_stock_serie_lote`** — `GET /part/v2/stocks-serie-lote/{idReg}`. Detalle de existencias de un artículo por serie/lote.
+- **`freematica_list_stocks`** — `GET /part/v1/stocks`. Lista paginada de stocks de artículos por almacén.
+- **`freematica_get_stock`** — `GET /part/v1/stocks/{idReg}`. Detalle de stock de un artículo por almacén (existencias, ubicación).
+- **`freematica_list_familias`** — `GET /part/v1/familias`. Lista paginada de familias de artículos (complementa `freematica_get_master_data` con paginación e idReg individual).
+- **`freematica_get_familia`** — `GET /part/v1/familias/{idReg}`. Detalle de una familia de artículos.
+- **`freematica_list_lineas`** — `GET /part/v1/lineas`. Lista paginada de líneas de artículos.
+- **`freematica_get_linea`** — `GET /part/v1/lineas/{idReg}`. Detalle de una línea de artículos.
+- **`freematica_list_subfamilias`** — `GET /part/v1/subfamilias`. Lista paginada de subfamilias de artículos (complementa `freematica_get_master_data`).
+- **`freematica_get_subfamilia`** — `GET /part/v1/subfamilias/{idReg}`. Detalle de una subfamilia de artículos.
+
+#### Added (escritura — 7 tools nuevas, solo con `FREEMATICA_ENABLE_WRITES=true`)
+
+- **`freematica_create_articulo`** — `POST /part/v2/articulos`. Alta de artículo en el catálogo de inventario (body libre por campos nativos).
+- **`freematica_update_articulo`** — `PUT /part/v2/articulos/{idReg}`. Actualización parcial de artículo (fetch+merge; rechaza `fields` vacío).
+- **`freematica_create_articulo_serie_lote`** — `POST /part/v2/articulos-serie-lote`. Alta de registro de número de serie/lote para un artículo (body libre).
+- **`freematica_create_movimiento_stock`** — `POST /part/v2/movimientos-stock`. Alta de movimiento de stock: entradas, salidas y ajustes de inventario (body libre).
+- **`freematica_create_entrada_produccion`** — `POST /part/v2/entradas-produccion`. Alta de entrada de producción (artículo fabricado). Params explícitos: `codArticulo`, `cantidad`, `codAlmacen`, `fchEntrada`, `codLote` (opcional).
+- **`freematica_create_albaran_traspaso`** — `POST /part/v2/control/albaran-traspaso`. Alta de albarán de traspaso entre almacenes (`cab`: campos de cabecera; `lineas`: array de líneas).
+- **`freematica_traspaso_albaran`** — `PUT /part/v2/control/albaran-traspaso/{idReg}`. Confirma el traspaso de un albarán de traspaso (body vacío; idReg URL-encoded).
+
+#### Not implemented (by design)
+
+- Endpoints de borrado (`DELETE`) — invariante del repositorio: no existen tools de borrado.
+- `GET /part/v1/articulos`, `GET /part/v1/articulos/{idreg}`, `GET /pgrl/v1/precio-articulo/{idreg}` — ya implementados en `src/tools/articulos.ts` (Fase 1) y no se duplican.
+
+---
+
+### módulo pcrm (CRM extendido) completo: lectura y escritura
+
+### Módulo `pcrm` (CRM extendido)
+
+Implementación completa del módulo `/pcrm/` de la API de Freemática (Fase 4). Se añaden **17 tools de solo lectura** y **13 tools de escritura** (condicionadas a `FREEMATICA_ENABLE_WRITES=true`). Cubre actividades CRM (citas y tareas), casos (tickets), catálogos de tipos/subtipos de caso, documentos de portal de usuario (v1/v2), notas CRM y operaciones extendidas sobre oportunidades de negocio (detalle v1, tipos, creates v1/v2, updates v1/v2, datos ampliados).
+
+#### Added (lectura — 17 tools nuevas)
+
+- **`freematica_list_pcrm_actividades`** — `GET /pcrm/v2/actividades`. Lista paginada de actividades CRM (citas y tareas).
+- **`freematica_get_pcrm_actividad`** — `GET /pcrm/v2/actividades/{idReg}`. Detalle de una actividad CRM.
+- **`freematica_list_pcrm_casos`** — `GET /pcrm/v2/casos`. Lista paginada de casos CRM.
+- **`freematica_get_pcrm_caso`** — `GET /pcrm/v2/casos/{idReg}`. Detalle de un caso CRM.
+- **`freematica_list_pcrm_tipos_casos`** — `GET /pcrm/v2/tipos-casos`. Catálogo de tipos de caso CRM.
+- **`freematica_get_pcrm_tipo_caso`** — `GET /pcrm/v2/tipos-casos/{idReg}`. Detalle de un tipo de caso.
+- **`freematica_list_pcrm_subtipos_casos`** — `GET /pcrm/v2/subtipos-casos`. Catálogo de subtipos de caso CRM.
+- **`freematica_get_pcrm_subtipo_caso`** — `GET /pcrm/v2/subtipos-casos/{idReg}`. Detalle de un subtipo de caso.
+- **`freematica_list_pcrm_documentos_usuario_v1`** — `GET /pcrm/v1/usuarios/{idUsuario}/documentos`. Documentos de portal de usuario (v1, paginado).
+- **`freematica_get_pcrm_documento_usuario_v1`** — `GET /pcrm/v1/usuarios/{idUsuario}/documentos/{idDocumento}`. Detalle de documento (v1).
+- **`freematica_list_pcrm_documentos_usuario_v2`** — `GET /pcrm/v2/usuarios/{idUsuario}/documentos`. Documentos de portal de usuario (v2, paginado).
+- **`freematica_get_pcrm_documento_usuario_v2`** — `GET /pcrm/v2/usuarios/{idUsuario}/documentos/{idDocumento}`. Detalle de documento (v2).
+- **`freematica_list_pcrm_notas`** — `GET /pcrm/v2/notas`. Lista paginada de notas CRM.
+- **`freematica_get_pcrm_nota`** — `GET /pcrm/v2/notas/{idReg}`. Detalle de una nota CRM.
+- **`freematica_get_oportunidad_negocio_v1`** — `GET /pcrm/v1/oportunidades-negocio/{idReg}`. Detalle de oportunidad (v1, complementa las ya existentes v2).
+- **`freematica_list_tipos_oportunidad_negocio`** — `GET /pcrm/v2/tipos-oportunidad-negocio`. Catálogo de tipos de oportunidad de negocio.
+- **`freematica_get_tipo_oportunidad_negocio`** — `GET /pcrm/v2/tipos-oportunidad-negocio/{idReg}`. Detalle de un tipo de oportunidad.
+
+#### Added (escritura — 13 tools nuevas, solo con `FREEMATICA_ENABLE_WRITES=true`)
+
+- **`freematica_create_pcrm_actividad`** — `POST /pcrm/v2/actividades`. Alta de actividad CRM (cita o tarea).
+- **`freematica_update_pcrm_actividad`** — `PUT /pcrm/v2/actividades/{idReg}`. Actualización parcial de actividad CRM.
+- **`freematica_create_pcrm_caso`** — `POST /pcrm/v2/casos`. Alta de caso CRM.
+- **`freematica_update_pcrm_caso`** — `PUT /pcrm/v2/casos/{idReg}`. Actualización parcial de caso CRM.
+- **`freematica_update_pcrm_documento_usuario_v1`** — `PUT /pcrm/v1/usuarios/{idUsuario}/documentos/{idDocumento}`. Actualización de documento de portal (v1, body libre por campos nativos).
+- **`freematica_update_pcrm_documento_usuario_v2`** — `PUT /pcrm/v2/usuarios/{idUsuario}/documentos/{idDocumento}`. Actualización de documento de portal (v2, body libre por campos nativos).
+- **`freematica_create_pcrm_nota`** — `POST /pcrm/v2/notas`. Alta de nota CRM (body libre por campos nativos).
+- **`freematica_create_oportunidad_negocio_v1`** — `POST /pcrm/v1/oportunidades-negocio`. Alta de oportunidad de negocio (v1).
+- **`freematica_create_oportunidad_negocio`** — `POST /pcrm/v2/oportunidades-negocio`. Alta de oportunidad de negocio (v2).
+- **`freematica_update_oportunidad_negocio_v1`** — `PUT /pcrm/v1/oportunidades-negocio/{idReg}`. Actualización de oportunidad de negocio (v1).
+- **`freematica_update_oportunidad_negocio`** — `PUT /pcrm/v2/oportunidades-negocio/{idReg}`. Actualización de oportunidad de negocio (v2).
+- **`freematica_update_oportunidad_negocio_datos_ampliados`** — `PUT /pcrm/v2/oportunidades-negocio/{idReg}/datos-ampliados`. Actualización de datos ampliados de oportunidad (COVR\_\*).
+
+#### Not implemented (by design)
+
+- `DELETE /pcrm/v2/actividades/:idReg`, `DELETE /pcrm/v2/casos/:idReg`, `DELETE /pcrm/v2/oportunidades-negocio/:idReg` — borrado de recursos (invariante del repo: sin tools de borrado).
+- `GET /pcrm/v2/casos/export`, `GET /pcrm/v2/oportunidades-negocio/export` — exports CSV, no aptos para consumo por LLM; usar tools de lista con filtros para obtener subconjuntos.
+
+---
+
+### módulo pemf (e-Movifree / Operativa de Campo) completo: lectura y escritura
+
+### Módulo `pemf` (e-Movifree / Operativa de Campo)
+
+Implementación completa del módulo `/pemf/` de la API de Freemática. Se añaden **28 tools de solo lectura** y **8 tools de escritura** (condicionadas a `FREEMATICA_ENABLE_WRITES=true`). Cubre marcajes de campo, dispositivos NFC/QR/BLE, rondas de vigilancia, servicios de campo (con alarmas, incidencias, trabajos), materiales, configuración de módulos, datos del operario y descubiertos.
+
+#### Added (lectura — 28 tools nuevas)
+
+- **`freematica_list_pemf_marcajes`** — `GET /pemf/v2/marcajes`. Lista paginada de marcajes e-Movifree (v2).
+- **`freematica_get_pemf_marcaje`** — `GET /pemf/v2/marcajes/{idReg}`. Detalle de un marcaje.
+- **`freematica_list_pemf_tracking`** — `GET /pemf/v1/tracking`. Tracking de posiciones GPS de operarios.
+- **`freematica_list_pemf_calls`** — `GET /pemf/v1/calls`. Registro de llamadas de servicio.
+- **`freematica_list_pemf_geoposition`** — `GET /pemf/v1/geoposition`. Última geolocalización de operarios (v1).
+- **`freematica_list_pemf_geoposition_v2`** — `GET /pemf/v2/geoposition`. Última geolocalización de operarios (v2).
+- **`freematica_list_pemf_cna`** — `GET /pemf/v2/cna`. Estado de operarios de campo (CNA).
+- **`freematica_list_pemf_devices`** — `GET /pemf/v1/devices`. Lista paginada de dispositivos e-Movifree.
+- **`freematica_get_pemf_device`** — `GET /pemf/v1/devices/{idDevice}`. Detalle de un dispositivo.
+- **`freematica_list_pemf_rondas`** — `GET /pemf/v1/rounds`. Rondas de vigilancia (v1, paginado).
+- **`freematica_list_pemf_rondas_v2`** — `GET /pemf/v2/rounds`. Rondas de vigilancia (v2, paginado).
+- **`freematica_list_pemf_ronda_points`** — `GET /pemf/v1/rounds/{idRonda}/points`. Puntos de una ronda (v1).
+- **`freematica_list_pemf_ronda_points_v2`** — `GET /pemf/v2/rounds/{idRonda}/points`. Puntos de una ronda (v2).
+- **`freematica_list_pemf_services`** — `GET /pemf/v1/services`. Servicios de campo activos (paginado).
+- **`freematica_get_pemf_service`** — `GET /pemf/v1/services/{idService}`. Detalle de un servicio.
+- **`freematica_list_pemf_service_alarms`** — `GET /pemf/v1/services/{idService}/alarms`. Alarmas de un servicio.
+- **`freematica_list_pemf_service_issues`** — `GET /pemf/v1/services/{idService}/issues`. Incidencias de un servicio.
+- **`freematica_list_pemf_service_rounds`** — `GET /pemf/v1/services/{idService}/rounds`. Rondas de un servicio.
+- **`freematica_list_pemf_service_jobs`** — `GET /pemf/v1/services/{idService}/jobs`. Trabajos de un servicio.
+- **`freematica_list_pemf_identificadores_servicio`** — `GET /pemf/v2/identificadores-servicio`. Identificadores (QR/NFC/BLE) paginados.
+- **`freematica_list_pemf_rutas`** — `GET /pemf/v2/routes`. Rutas de operarios asignadas (paginado).
+- **`freematica_list_pemf_materiales_consumibles`** — `GET /pemf/v2/services/{idReg}/materiales-consumibles`. Materiales consumibles de un servicio.
+- **`freematica_list_pemf_materiales_imputados`** — `GET /pemf/v2/services/{idReg}/materiales-imputados`. Materiales imputados a un servicio.
+- **`freematica_get_pemf_config_global`** — `GET /pemf/v1/config`. Configuración global de e-Movifree.
+- **`freematica_get_pemf_config`** — `GET /pemf/v{1,2}/config/{idConfig}`. Configuración de un módulo (v1/v2 seleccionable).
+- **`freematica_list_pemf_usuarios_notificaciones`** — `GET /pemf/v1/usuarios-notificaciones`. Usuarios configurados para notificaciones.
+- **`freematica_get_pemf_operario`** — `GET /pemf/v1/users`. Datos del operario autenticado.
+- **`freematica_list_pemf_descubiertos`** — `GET /pemf/v1/descubiertos`. Servicios descubiertos (sin operario) del día.
+
+#### Added (escritura — 8 tools nuevas, solo con `FREEMATICA_ENABLE_WRITES=true`)
+
+- **`freematica_create_pemf_marcaje`** — `POST /pemf/v1/servicio/{idServicio}/crear-marcaje`. Crear marcaje e-Movifree en un servicio.
+- **`freematica_create_pemf_marcaje_fecha_persona`** — `POST /pemf/v2/marcaje-fechapersona`. Crear marcaje por fecha y persona (v2).
+- **`freematica_create_pemf_device`** — `POST /pemf/v1/devices`. Alta de dispositivo e-Movifree.
+- **`freematica_update_pemf_device`** — `PUT /pemf/v1/devices/{idDevice}`. Actualización de dispositivo.
+- **`freematica_create_pemf_ronda`** — `POST /pemf/v1/rounds`. Alta de ronda de vigilancia.
+- **`freematica_save_pemf_config`** — `POST /pemf/v{1,2}/config/{idConfig}`. Guardar configuración de módulo (POST).
+- **`freematica_update_pemf_config`** — `PUT /pemf/v{1,2}/config/{idConfig}`. Actualizar configuración de módulo (PUT).
+- **`freematica_update_pemf_ruta`** — `PUT /pemf/v2/routes/{idReg}`. Actualizar ruta de operario (asignación, horario, frecuencia).
+
+#### Not implemented (by design)
+
+- `DELETE /pemf/v1/config/:idConfig`, `DELETE /pemf/v2/config/:idConfig`, `DELETE /pemf/v1/devices/:idDevice` — borrado de recursos (invariante del repo: sin tools de borrado).
+- `POST/GET /pemf/v1/identificacion-pin`, `POST/GET /pemf/v1/identificacion-tag` — login de operario por PIN/TAG, no es un tool de datos para LLM.
+- `GET /pemf/v1/clients` — endpoint de filtros de UI, no expone datos de negocio.
+- Endpoints IVR/CCR (Twilio/Vonage: `call`, `ccr-*`, `config/ccr`) — flujos de voz telefónica, no consultas de datos.
+- Exports binarios (`GET /pemf/v1/services/{id}/pdf-reporte`, etc.) — binarios PDF, no procesables por LLM.
+- Acciones de control de dispositivo (`/device/close`, `/device/reset`) — sin valor de datos para LLM.
+
+---
+
+### módulo ppre (Preventivos/Mantenimiento/Instalaciones) completo: lectura y escritura
+
+### Módulo `ppre` (Preventivos / Mantenimiento / Instalaciones)
+
+Implementación completa del módulo `/ppre/` de la API de Freemática. Se añaden **24 tools de solo lectura** y **9 tools de escritura** (condicionadas a `FREEMATICA_ENABLE_WRITES=true`). Cubre contratos de instalación/mantenimiento, órdenes de trabajo, partes, actas de partes, fichas de instalación, marcajes IKAROS y catálogos auxiliares.
+
+#### Added (lectura — 24 tools nuevas)
+
+- **`freematica_list_ppre_contratos`** — `GET /ppre/v1/contratos`. Lista paginada de contratos de instalación/mantenimiento (v1).
+- **`freematica_list_ppre_contratos_v2`** — `GET /ppre/v2/contratos`. Lista de contratos vigentes (v2).
+- **`freematica_get_ppre_contrato_v1`** — `GET /ppre/v1/contratos/{idreg}`. Detalle de un contrato (v1).
+- **`freematica_get_ppre_contrato_v2`** — `GET /ppre/v2/contratos/{idReg}`. Detalle de un contrato (v2).
+- **`freematica_list_ppre_contratos_instalacion`** — `GET /ppre/v1/contratosInstalacion`. Contratos por instalación.
+- **`freematica_list_ppre_tipos_contrato`** — `GET /ppre/v2/tipos-contrato`. Catálogo de tipos de contrato.
+- **`freematica_list_ppre_ordenes_trabajo`** — `GET /ppre/v1/ordenes-trabajo`. Lista de órdenes de trabajo.
+- **`freematica_get_ppre_orden_trabajo`** — `GET /ppre/v1/ordenes-trabajo/{idreg}`. Detalle de una OT.
+- **`freematica_list_ppre_partes`** — `GET /ppre/v1/partes`. Lista de partes.
+- **`freematica_get_ppre_parte`** — `GET /ppre/v1/partes/{idreg}`. Detalle de un parte.
+- **`freematica_get_ppre_parte_componentes_ficha_tecnica`** — `GET /ppre/v1/partes/{idreg}/componentes-ficha-tecnica`. Componentes de la ficha técnica del parte.
+- **`freematica_list_ppre_parte_ultimas_intervenciones`** — `GET /ppre/v1/partes/{idreg}/ultimas-intervenciones`. Últimas intervenciones de un parte.
+- **`freematica_list_ppre_partes_orden_trabajo`** — `GET /ppre/v2/partes/partes-orden-trabajo`. Partes cumplimentados por OT.
+- **`freematica_list_ppre_partes_fin_mantenedor`** — `GET /ppre/v2/partes/partes-fin-mantenedor`. Partes finalizados por el mantenedor.
+- **`freematica_list_ppre_cabecera_actas_partes`** — `GET /ppre/v2/partes/cabecera-actas-partes`. Cabecera de actas de partes.
+- **`freematica_list_ppre_lineas_actas_partes`** — `GET /ppre/v2/partes/lineas-actas-partes`. Líneas de actas de partes.
+- **`freematica_list_ppre_fichas_instalacion`** — `GET /ppre/v1/fichas-instalacion/{idReg}`. Lista de fichas de instalación (idReg en path, opcional).
+- **`freematica_get_ppre_ficha_tecnica`** — `GET /ppre/v1/ficha-tecnica/{idReg}`. Ficha técnica de una instalación.
+- **`freematica_list_ppre_componentes_ficha_tecnica`** — `GET /ppre/v1/fichas-tecnicas/{idreg}/componentes`. Componentes de una ficha técnica.
+- **`freematica_list_ppre_marcajes`** — `GET /ppre/v1/marcajes`. Marcajes IKAROS (v1).
+- **`freematica_list_ppre_marcajes_v2`** — `GET /ppre/v2/marcajes`. Marcajes IKAROS (v2).
+- **`freematica_list_ppre_incidencias_anomalias`** — `GET /ppre/v1/incidencias-anomalias`. Catálogo de incidencias y anomalías.
+- **`freematica_list_ppre_tipo_instalacion`** — `GET /ppre/v1/tipo-instalacion`. Catálogo de tipos de instalación.
+
+#### Added (escritura — 9 tools nuevas, solo con `FREEMATICA_ENABLE_WRITES=true`)
+
+- **`freematica_create_ppre_contrato`** — `POST /ppre/v2/contratos`. Alta de contrato con campos CON\_\*.
+- **`freematica_create_ppre_orden_trabajo`** — `POST /ppre/v1/ordenes-trabajo`. Alta de orden de trabajo con campos AVI\_\* y PPC\_\*.
+- **`freematica_update_ppre_orden_trabajo`** — `PUT /ppre/v1/ordenes-trabajo/{idreg}`. Actualización de orden de trabajo.
+- **`freematica_update_ppre_lineas_actas_partes`** — `PUT /ppre/v2/partes/importar-lineas-actas-partes/{idReg}`. Importar líneas de actas de partes.
+- **`freematica_create_ppre_ficha_instalacion_material`** — `POST /ppre/v1/fichas-instalacion-material`. Alta de material en ficha de instalación.
+- **`freematica_update_ppre_ficha_instalacion`** — `PUT /ppre/v1/fichas-instalacion/{idReg}`. Actualización de ficha de instalación.
+- **`freematica_create_ppre_marcaje`** — `POST /ppre/v1/guardar`. Grabar marcaje IKAROS.
+- **`freematica_update_ppre_marcaje_v1`** — `PUT /ppre/v1/actualizar/{idReg}`. Actualizar marcaje (v1).
+- **`freematica_update_ppre_marcaje_v2`** — `PUT /ppre/v2/actualizar/{idReg}`. Actualizar marcaje (v2).
+
+#### Not implemented (by design)
+
+- `DELETE /ppre/v2/contratos/opcionales/{idReg}` — borrado de opcionales (fuera de alcance, sin tool de borrado en este repo).
+- `DELETE /ppre/v1/eliminar/{idReg}` y `DELETE /ppre/v2/eliminar/{idReg}` — borrado de marcajes (fuera de alcance).
+- `DELETE /ppre/v1/ordenes-trabajo/{idreg}` — borrado de OT (fuera de alcance).
+- `POST /ppre/v1/control/entrada` y `POST /ppre/v2/control/entrada` — login de la app móvil, no es un tool de datos.
+- `GET /ppre/v1/clients` — endpoint de filtros de UI, no expone datos de negocio.
+
+---
+
+### módulo pers (RRHH) completo: lectura y escritura
+
+### Módulo `pers` (RRHH / Personal) — Fase 1 completa
+
+Implementación completa del módulo `/pers/` de la API de Freemática, tanto en lectura como en escritura. Se añaden **36 tools de solo lectura** y **29 tools de escritura** (condicionadas a `FREEMATICA_ENABLE_WRITES=true`). Cubre todos los sub-módulos: Personal maestro, Notas, Experiencia, Formación, Contratos laborales, Tramos de horario, Datos de pago, Campos adicionales, Anticipos, Calendario personal, CPD (documentos del empleado), IRPF, Sesiones de formación, Incidencias VSS y Preventor.
+
+#### Added (lectura — 36 tools nuevas)
+
+- **`freematica_list_personal_v2`** — `GET /pers/v2/personal`. Sincronización incremental de personas; param `fchmodificacion` (YYYY-MM-DD) opcional.
+- **`freematica_list_personal_identificacion`** — `GET /pers/v2/personal-identificacion`. Datos de identificación del personal.
+- **`freematica_list_personal_notas`** — `GET /pers/v2/personal-notas`. Notas del personal; param `idReg` nativo para filtrar por persona.
+- **`freematica_get_personal_nota`** — `GET /pers/v2/personal-notas/{idReg}`. Detalle de una nota.
+- **`freematica_list_personal_experiencias`** — `GET /pers/v1/personal-experiencias`. Historial de experiencia laboral.
+- **`freematica_get_personal_experiencia`** — `GET /pers/v1/personal-experiencias/{idreg}`. Detalle de una experiencia.
+- **`freematica_list_personal_formaciones`** — `GET /pers/v1/personal-formaciones`. Historial de formaciones.
+- **`freematica_get_personal_formacion`** — `GET /pers/v1/personal-formaciones/{idReg}`. Detalle de una formación.
+- **`freematica_list_personal_contratos`** — `GET /pers/v1/personal_contratos`. Contratos laborales (PERCTRAB\_\*).
+- **`freematica_get_personal_contrato`** — `GET /pers/v1/personal_contratos/{idreg}`. Detalle de un contrato laboral.
+- **`freematica_list_personal_tramos`** — `GET /pers/v1/personal_tramos`. Tramos de horario v1 (PERHH\_\*).
+- **`freematica_get_personal_tramo`** — `GET /pers/v1/personal_tramos/{idreg}`. Detalle de un tramo v1.
+- **`freematica_list_personal_tramos_sync`** — `GET /pers/v2/personal/tramos`. Sincronización incremental de tramos; param `fchmodificacion` opcional.
+- **`freematica_get_personal_tramo_v2`** — `GET /pers/v2/personal/tramos/{idreg}`. Detalle de un tramo v2.
+- **`freematica_list_personal_pago`** — `GET /pers/v1/personal_pago`. Datos bancarios del personal.
+- **`freematica_get_personal_pago`** — `GET /pers/v1/personal_pago/{idreg}`. Detalle de datos bancarios.
+- **`freematica_list_personal_adicionales`** — `GET /pers/v2/personal-adicionales`. Campos adicionales del personal (VSSPERA\_\*).
+- **`freematica_list_personal_prorroga`** — `GET /pers/v1/personal-prorroga`. Prórrogas de contratos.
+- **`freematica_get_personal_prorroga`** — `GET /pers/v1/personal-prorroga/{idreg}`. Detalle de una prórroga.
+- **`freematica_list_incidencias_personal`** — `GET /pers/v2/incidencias`. Incidencias del personal.
+- **`freematica_get_agenda_persona`** — `GET /pers/v1/agenda-persona`. Agenda de citas y eventos.
+- **`freematica_list_equipamiento_ficha_seguridad`** — `GET /pers/v2/equipamiento-ficha-seguridad`. Equipamiento de fichas de seguridad.
+- **`freematica_list_anticipos_personal`** — `GET /pers/v2/personal/anticipos`. Anticipos de nómina.
+- **`freematica_get_anticipo_personal`** — `GET /pers/v2/personal/anticipos/{idReg}`. Detalle de un anticipo.
+- **`freematica_list_calendario_personal`** — `GET /pers/v2/personal-cal`. Calendario personal (vacaciones, permisos, ausencias).
+- **`freematica_get_calendario_personal`** — `GET /pers/v2/personal-cal/{idReg}`. Detalle de una entrada del calendario.
+- **`freematica_list_cpd`** — `GET /pers/v1/cpd`. Documentos del empleado (nóminas, comunicaciones…).
+- **`freematica_get_cpd`** — `GET /pers/v1/cpd/{idreg}`. Detalle de un CPD.
+- **`freematica_list_cpd_movimientos`** — `GET /pers/v1/cpd/{idreg}/movimientos`. Historial de estados de un CPD.
+- **`freematica_list_cpd_firmados_vid`** — `GET /pers/v1/cpd/firmados-vid`. CPDs firmados mediante Viafirma (VID).
+- **`freematica_list_personal_irpf`** — `GET /pers/v2/personal_irpf`. Datos IRPF del personal.
+- **`freematica_get_personal_irpf`** — `GET /pers/v2/personal_irpf/{idreg}`. Detalle de IRPF de una persona.
+- **`freematica_list_sesiones_formacion`** — `GET /pers/v1/sesiones-formacion`. Sesiones de formación.
+- **`freematica_get_sesion_formacion`** — `GET /pers/v1/sesiones-formacion/{idreg}`. Detalle de una sesión de formación.
+- **`freematica_list_vss_incidencias`** — `GET /pers/v2/vss-incidencias`. Incidencias del personal (módulo VSS).
+- **`freematica_get_vss_incidencia`** — `GET /pers/v2/vss-incidencias/{idReg}`. Detalle de una incidencia VSS.
+
+#### Added (escritura — 29 tools nuevas, solo con `FREEMATICA_ENABLE_WRITES=true`)
+
+- **`freematica_create_persona`** — `POST /pers/v1/personal`. Alta de persona con campos VSSPER\_\* + camposAdicionales.
+- **`freematica_update_persona`** — `PUT /pers/v1/personal/{idReg}`. Actualización parcial de persona (fetch+merge).
+- **`freematica_create_personal_identificacion`** — `POST /pers/v1/personal-identificacion/{idreg}`. Alta de datos de identificación.
+- **`freematica_create_personal_nota`** — `POST /pers/v2/personal-notas`. Alta de nota (PERNOT\_\*).
+- **`freematica_update_personal_nota`** — `PUT /pers/v2/personal-notas/{idReg}`. Actualización de nota (fetch+merge).
+- **`freematica_create_personal_experiencia`** — `POST /pers/v2/personal-experiencia`. Alta de experiencia laboral (PEREX\_\*).
+- **`freematica_create_personal_formacion`** — `POST /pers/v2/personal-formaciones`. Alta de formación del personal.
+- **`freematica_update_personal_formacion`** — `PUT /pers/v2/personal-formaciones/{idReg}`. Actualización de formación.
+- **`freematica_create_incidencia_base`** — `POST /pers/v2/incidencias-base`. Alta de incidencia base.
+- **`freematica_update_incidencia_base_fecha_fin`** — `PUT /pers/v2/incidencias-base/{idReg}`. Actualización de fecha fin de incidencia base.
+- **`freematica_create_personal_pago`** — `POST /pers/v1/personal_pago`. Alta de datos bancarios de persona.
+- **`freematica_update_personal_pago`** — `PUT /pers/v1/personal_pago/{idreg}`. Actualización de datos bancarios.
+- **`freematica_create_personal_tramo`** — `POST /pers/v1/personal_tramos`. Alta de tramo de horario (PERHH\_\*).
+- **`freematica_update_personal_tramo`** — `PUT /pers/v1/personal_tramos/{idreg}`. Actualización de tramo de horario.
+- **`freematica_create_personal_contrato`** — `POST /pers/v1/personal_contratos`. Alta de contrato laboral (PERCTRAB\_\*).
+- **`freematica_update_personal_contrato`** — `PUT /pers/v1/personal_contratos/{idreg}`. Actualización de contrato laboral.
+- **`freematica_create_personal_adicional`** — `POST /pers/v2/personal-adicionales`. Alta de campo adicional (VSSPERA\_\*).
+- **`freematica_update_personal_adicional`** — `PUT /pers/v2/personal-adicionales/{idReg}`. Actualización de campo adicional.
+- **`freematica_create_anticipo_personal`** — `POST /pers/v2/personal/anticipos`. Alta de anticipo de nómina.
+- **`freematica_create_calendario_personal`** — `POST /pers/v2/personal-cal`. Alta de entrada en calendario personal.
+- **`freematica_update_calendario_personal`** — `PUT /pers/v2/personal-cal/{idReg}`. Actualización de entrada en calendario.
+- **`freematica_update_cpd_bulk`** — `POST /pers/v1/cpd/actualizar`. Actualización masiva de CPDs.
+- **`freematica_update_cpd_gestion`** — `PUT /pers/v1/cpd/{idreg}/gestion`. Gestión de estado de un CPD (campos: accionCpd, fechaGestion, noComunicar, documentoCPD, usuarioGestion, obsError, obsRechazado, noVerifEstado).
+- **`freematica_create_personal_irpf`** — `POST /pers/v2/personal_irpf`. Alta de datos IRPF.
+- **`freematica_update_personal_irpf`** — `PUT /pers/v2/personal_irpf/{idreg}`. Actualización de datos IRPF.
+- **`freematica_create_personal_irpf_ad`** — `POST /pers/v2/personal_irpf_ad/{idreg}`. Alta de IRPF ascendientes/descendientes.
+- **`freematica_update_personal_irpf_ad`** — `PUT /pers/v2/personal_irpf_ad/{idreg}`. Actualización de IRPF ascendientes/descendientes.
+- **`freematica_update_preventor`** — `PUT /pers/v1/control/preventor`. Actualización de estado en Preventor.
+- **`freematica_update_preventor_estado`** — `POST /pers/v2/preventor/actualizar-estado`. Actualización de estado Preventor (v2).
+
+#### Not implemented (by design)
+
+- `DELETE /pers/v2/personal/{idreg}` — borrado de persona (fuera de alcance, sin tool de borrado)
+- `DELETE /pers/v2/personal-notas/{idReg}` — borrado de nota (fuera de alcance)
+- `DELETE /pers/v2/incidencias-base/{idReg}` — borrado de incidencia base (fuera de alcance)
+- `DELETE /pers/v1/cpd/eliminar-vid` — borrado VID de CPD (fuera de alcance)
+- `GET /pers/v1/cpd/download` — descarga ZIP binaria; no compatible con el protocolo MCP JSON
+
+## [0.10.0] — 2026-08-11
+
+### Vínculos persona↔servicio, habilitaciones CAE, cuadrantes y módulos PVSS de solo lectura
+
+Soporte completo de los módulos de seguridad CAE (Coordinación de Actividades Empresariales): vínculos persona↔servicio y feeds incrementales de habilitaciones (alta/baja de servicios-personal y de licencias del personal). Añadidos también cuadrantes, cómputos de persona, cierres de cuadrante y los módulos PVSS auxiliares (clases de servicio, inspectores, claves de facturación, incidencias, codes de incidencia). 33 tools de solo lectura nuevas.
+
+#### Added
+
+- **`freematica_list_vinculos_personas_servicios`** — `GET /pvss/v2/vinculos-personas-servicios`. Lista paginada de vínculos persona↔servicio. Permite resolver la relación centro/servicio → trabajador, clave para la integración CAE.
+- **`freematica_get_vinculo_persona_servicio`** — `GET /pvss/v2/vinculos-personas-servicios/{idreg}`. Detalle de un vínculo persona-servicio.
+- **`freematica_list_habilitaciones_servicios_alta`** — `GET /peqv/v2/habilitaciones/servicios/alta`. Feed incremental de altas de servicios-personal en el módulo de habilitaciones CAE. Soporta param `desde` (YYYY-MM-DD) para sincronización incremental.
+- **`freematica_list_habilitaciones_servicios_baja`** — `GET /peqv/v2/habilitaciones/servicios/baja`. Feed incremental de bajas de servicios-personal.
+- **`freematica_list_habilitaciones_personal_alta`** — `GET /peqv/v2/habilitaciones/personal/alta`. Feed incremental de altas de licencias del personal.
+- **`freematica_list_habilitaciones_personal_baja`** — `GET /peqv/v2/habilitaciones/personal/baja`. Feed incremental de bajas de licencias del personal.
+- **`freematica_list_cuadrantes`** — `GET /pvss/v1/cuadrantes`. Lista paginada de cuadrantes.
+- **`freematica_list_cuadrantes_detalles`** — `GET /pvss/v1/cuadrantes-detalles`. Detalles de cuadrantes.
+- **`freematica_list_cuadrantes_observaciones`** — `GET /pvss/v1/cuadrantes-observaciones`. Observaciones de cuadrantes.
+- **`freematica_list_cuadrantes_auditoria`** — `GET /pvss/v1/cuadrantes-auditoria`. Feed de auditoría de cuadrantes (nuevos/modificados/eliminados). Soporta param `desde` para sincronización incremental.
+- **`freematica_list_cuadrantes_tareas`** — `GET /pvss/v2/cuadrantes-tareas`. Tareas de cuadrantes.
+- **`freematica_list_computos_pers`** — `GET /pvss/v2/computos-pers`. Lista paginada de cómputos de personas; enlazan persona↔contrato↔servicio (campos `CONFCP_*`).
+- **`freematica_get_computos_pers`** — `GET /pvss/v2/computos-pers/{idReg}`. Detalle de un cómputo de persona.
+- **`freematica_get_computos_pers_h`** — `GET /pvss/v2/computos-pers-h/{idReg}`. Detalle de cómputo con histórico (campos `CONFCPH_PERS`, `CONFCPH_H_CTRT`, `CONFCPH_H_SERV`).
+- **`freematica_list_cuadrantes_cierre_personas`** — `GET /pvss/v1/cuadrantes-cierre-personas`. Lista de cierres de cuadrante por persona.
+- **`freematica_get_cuadrante_cierre_persona`** — `GET /pvss/v1/cuadrantes-cierre-personas/{idreg}`. Detalle.
+- **`freematica_list_cuadrantes_cierre_personas_complementos`** — `GET /pvss/v1/cuadrantes-cierre-personas-complementos`. Lista de complementos de cierre.
+- **`freematica_get_cuadrante_cierre_persona_complemento`** — `GET /pvss/v1/cuadrantes-cierre-personas-complementos/{idreg}`. Detalle.
+- **`freematica_list_cuadrantes_cierre_personas_especiales`** — `GET /pvss/v1/cuadrantes-cierre-personas-especiales`. Lista de especiales de cierre.
+- **`freematica_get_cuadrante_cierre_persona_especial`** — `GET /pvss/v1/cuadrantes-cierre-personas-especiales/{idreg}`. Detalle.
+- **`freematica_list_cuadrantes_cierre_personas_incidencias`** — `GET /pvss/v1/cuadrantes-cierre-personas-incidencias`. Lista de incidencias de cierre.
+- **`freematica_get_cuadrante_cierre_persona_incidencia`** — `GET /pvss/v1/cuadrantes-cierre-personas-incidencias/{idreg}`. Detalle.
+- **`freematica_list_contratos_servicios_global`** — `GET /pvss/v1/contratos-servicios`. Lista global de servicios de todos los contratos (sin filtro por contrato; diferente de `freematica_list_servicios_contrato` que requiere un `idContrato` específico).
+- **`freematica_list_contratos_turnos`** — `GET /pvss/v1/contratos-turnos`. Turnos de contratos.
+- **`freematica_list_contratos_horarios_operativa`** — `GET /pvss/v1/contratos-horarios-operativa`. Horarios de operativa.
+- **`freematica_list_clases_servicios`** — `GET /pvss/v1/clases-servicios`. Catálogo de clases de servicio.
+- **`freematica_list_inspectores`** — `GET /pvss/v1/inspectores`. Lista de inspectores.
+- **`freematica_get_inspector_empresa`** — `GET /pvss/v1/inspector-empresa`. Inspector de empresa.
+- **`freematica_list_claves_facturacion`** — `GET /pvss/v2/claves-facturacion`. Claves de facturación.
+- **`freematica_list_incidencias_servicios`** — `GET /pvss/v2/incidencias-servicios`. Lista paginada de incidencias en servicios.
+- **`freematica_get_incidencia_servicio`** — `GET /pvss/v2/incidencias-servicios/{idReg}`. Detalle de una incidencia.
+- **`freematica_list_incidencecode`** — `GET /pvss/v2/incidencecode`. Catálogo de códigos de incidencia (v2; v1 también disponible en el API pero se usa v2 como canónico).
+- **`freematica_get_contratos_servicios_material`** — `GET /pvss/v2/contratos-servicios-material/{idreg}`. Detalle de material asignado a un servicio de contrato por idReg (la lista global ya existía como `freematica_list_materiales_asignados_servicios`).
+
 ## [0.9.0] — 2026-07-10
 
 ### Catálogo de artículos + reparación integral de los filtros FIQL de lectura

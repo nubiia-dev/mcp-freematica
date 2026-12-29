@@ -270,6 +270,328 @@ export class FreematicaClient extends BaseClient {
   }
 
   // ---------------------------------------------------------------------------
+  // PCRM — CRM extendido (actividades, casos, documentos, notas, oportunidades)
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Lista paginada de actividades CRM (citas y tareas).
+   *
+   * Endpoint: GET /pcrm/v2/actividades
+   */
+  async listPcrmActividades(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pcrm/v2/actividades', opts);
+  }
+
+  /**
+   * Detalle de una actividad CRM por `idReg` opaco.
+   *
+   * Endpoint: GET /pcrm/v2/actividades/{idReg}
+   */
+  async getPcrmActividad(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(
+      `/pcrm/v2/actividades/${encodeURIComponent(idReg)}`,
+    );
+  }
+
+  /**
+   * Alta de una actividad CRM.
+   *
+   * Endpoint: POST /pcrm/v2/actividades — body VoActividadCrm.
+   */
+  async createPcrmActividad(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPcrmActividad', 'POST /pcrm/v2/actividades', body);
+    return this.post<Record<string, unknown>>('/pcrm/v2/actividades', body);
+  }
+
+  /**
+   * Actualización de una actividad CRM.
+   *
+   * Endpoint: PUT /pcrm/v2/actividades/{idReg} — body VoActividadCrm.
+   */
+  async updatePcrmActividad(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePcrmActividad', `PUT /pcrm/v2/actividades/${idReg}`, body);
+    return this.put<Record<string, unknown>>(
+      `/pcrm/v2/actividades/${encodeURIComponent(idReg)}`,
+      body,
+    );
+  }
+
+  /**
+   * Lista paginada de casos CRM.
+   *
+   * Endpoint: GET /pcrm/v2/casos
+   */
+  async listPcrmCasos(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pcrm/v2/casos', opts);
+  }
+
+  /**
+   * Detalle de un caso CRM por `idReg` opaco.
+   *
+   * Endpoint: GET /pcrm/v2/casos/{idReg}
+   */
+  async getPcrmCaso(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(
+      `/pcrm/v2/casos/${encodeURIComponent(idReg)}`,
+    );
+  }
+
+  /**
+   * Lista paginada de tipos de caso CRM.
+   *
+   * Endpoint: GET /pcrm/v2/tipos-casos
+   */
+  async listPcrmTiposCasos(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pcrm/v2/tipos-casos', opts);
+  }
+
+  /**
+   * Detalle de un tipo de caso CRM por `idReg` opaco.
+   *
+   * Endpoint: GET /pcrm/v2/tipos-casos/{idReg}
+   */
+  async getPcrmTipoCaso(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(
+      `/pcrm/v2/tipos-casos/${encodeURIComponent(idReg)}`,
+    );
+  }
+
+  /**
+   * Lista paginada de subtipos de caso CRM.
+   *
+   * Endpoint: GET /pcrm/v2/subtipos-casos
+   */
+  async listPcrmSubtiposCasos(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pcrm/v2/subtipos-casos', opts);
+  }
+
+  /**
+   * Detalle de un subtipo de caso CRM por `idReg` opaco.
+   *
+   * Endpoint: GET /pcrm/v2/subtipos-casos/{idReg}
+   */
+  async getPcrmSubtipoCaso(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(
+      `/pcrm/v2/subtipos-casos/${encodeURIComponent(idReg)}`,
+    );
+  }
+
+  /**
+   * Alta de un caso CRM.
+   *
+   * Endpoint: POST /pcrm/v2/casos — body VoCasoCrm.
+   */
+  async createPcrmCaso(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPcrmCaso', 'POST /pcrm/v2/casos', body);
+    return this.post<Record<string, unknown>>('/pcrm/v2/casos', body);
+  }
+
+  /**
+   * Actualización de un caso CRM.
+   *
+   * Endpoint: PUT /pcrm/v2/casos/{idReg} — body VoCasoCrm.
+   */
+  async updatePcrmCaso(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePcrmCaso', `PUT /pcrm/v2/casos/${idReg}`, body);
+    return this.put<Record<string, unknown>>(
+      `/pcrm/v2/casos/${encodeURIComponent(idReg)}`,
+      body,
+    );
+  }
+
+  /**
+   * Lista paginada de documentos de portal CRM de un usuario (v1).
+   *
+   * Endpoint: GET /pcrm/v1/usuarios/{idUsuario}/documentos
+   */
+  async listPcrmDocumentosUsuarioV1(idUsuario: string, opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>(
+      `/pcrm/v1/usuarios/${encodeURIComponent(idUsuario)}/documentos`,
+      opts,
+    );
+  }
+
+  /**
+   * Detalle de un documento de portal CRM de un usuario (v1).
+   *
+   * Endpoint: GET /pcrm/v1/usuarios/{idUsuario}/documentos/{IdDocumento}
+   */
+  async getPcrmDocumentoUsuarioV1(idUsuario: string, idDocumento: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(
+      `/pcrm/v1/usuarios/${encodeURIComponent(idUsuario)}/documentos/${encodeURIComponent(idDocumento)}`,
+    );
+  }
+
+  /**
+   * Lista paginada de documentos de portal CRM de un usuario (v2).
+   *
+   * Endpoint: GET /pcrm/v2/usuarios/{idUsuario}/documentos
+   */
+  async listPcrmDocumentosUsuarioV2(idUsuario: string, opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>(
+      `/pcrm/v2/usuarios/${encodeURIComponent(idUsuario)}/documentos`,
+      opts,
+    );
+  }
+
+  /**
+   * Detalle de un documento de portal CRM de un usuario (v2).
+   *
+   * Endpoint: GET /pcrm/v2/usuarios/{idUsuario}/documentos/{IdDocumento}
+   */
+  async getPcrmDocumentoUsuarioV2(idUsuario: string, idDocumento: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(
+      `/pcrm/v2/usuarios/${encodeURIComponent(idUsuario)}/documentos/${encodeURIComponent(idDocumento)}`,
+    );
+  }
+
+  /**
+   * Actualización de un documento de portal CRM de un usuario (v1).
+   *
+   * Endpoint: PUT /pcrm/v1/usuarios/{idUsuario}/documentos/{IdDocumento}
+   */
+  async updatePcrmDocumentoUsuarioV1(idUsuario: string, idDocumento: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePcrmDocumentoUsuarioV1', `PUT /pcrm/v1/usuarios/${idUsuario}/documentos/${idDocumento}`, body);
+    return this.put<Record<string, unknown>>(
+      `/pcrm/v1/usuarios/${encodeURIComponent(idUsuario)}/documentos/${encodeURIComponent(idDocumento)}`,
+      body,
+    );
+  }
+
+  /**
+   * Actualización de un documento de portal CRM de un usuario (v2).
+   *
+   * Endpoint: PUT /pcrm/v2/usuarios/{idUsuario}/documentos/{IdDocumento}
+   */
+  async updatePcrmDocumentoUsuarioV2(idUsuario: string, idDocumento: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePcrmDocumentoUsuarioV2', `PUT /pcrm/v2/usuarios/${idUsuario}/documentos/${idDocumento}`, body);
+    return this.put<Record<string, unknown>>(
+      `/pcrm/v2/usuarios/${encodeURIComponent(idUsuario)}/documentos/${encodeURIComponent(idDocumento)}`,
+      body,
+    );
+  }
+
+  /**
+   * Lista paginada de notas CRM.
+   *
+   * Endpoint: GET /pcrm/v2/notas
+   */
+  async listPcrmNotas(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pcrm/v2/notas', opts);
+  }
+
+  /**
+   * Detalle de una nota CRM por `idReg` opaco.
+   *
+   * Endpoint: GET /pcrm/v2/notas/{idReg}
+   */
+  async getPcrmNota(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(
+      `/pcrm/v2/notas/${encodeURIComponent(idReg)}`,
+    );
+  }
+
+  /**
+   * Alta de una nota CRM.
+   *
+   * Endpoint: POST /pcrm/v2/notas — body VoNotaCrm.
+   */
+  async createPcrmNota(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPcrmNota', 'POST /pcrm/v2/notas', body);
+    return this.post<Record<string, unknown>>('/pcrm/v2/notas', body);
+  }
+
+  /**
+   * Detalle de una oportunidad de negocio por `idReg` opaco (v1).
+   *
+   * Endpoint: GET /pcrm/v1/oportunidades-negocio/{idReg}
+   */
+  async getOportunidadNegocioV1(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(
+      `/pcrm/v1/oportunidades-negocio/${encodeURIComponent(idReg)}`,
+    );
+  }
+
+  /**
+   * Lista paginada de tipos de oportunidad de negocio CRM.
+   *
+   * Endpoint: GET /pcrm/v2/tipos-oportunidad-negocio
+   */
+  async listTiposOportunidadNegocio(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pcrm/v2/tipos-oportunidad-negocio', opts);
+  }
+
+  /**
+   * Detalle de un tipo de oportunidad de negocio CRM por `idReg` opaco.
+   *
+   * Endpoint: GET /pcrm/v2/tipos-oportunidad-negocio/{idReg}
+   */
+  async getTipoOportunidadNegocio(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(
+      `/pcrm/v2/tipos-oportunidad-negocio/${encodeURIComponent(idReg)}`,
+    );
+  }
+
+  /**
+   * Alta de una oportunidad de negocio (v1).
+   *
+   * Endpoint: POST /pcrm/v1/oportunidades-negocio — body VoOportunidadNegocio.
+   */
+  async createOportunidadNegocioV1(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createOportunidadNegocioV1', 'POST /pcrm/v1/oportunidades-negocio', body);
+    return this.post<Record<string, unknown>>('/pcrm/v1/oportunidades-negocio', body);
+  }
+
+  /**
+   * Alta de una oportunidad de negocio (v2).
+   *
+   * Endpoint: POST /pcrm/v2/oportunidades-negocio — body VoOportunidadNegocio.
+   */
+  async createOportunidadNegocio(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createOportunidadNegocio', 'POST /pcrm/v2/oportunidades-negocio', body);
+    return this.post<Record<string, unknown>>('/pcrm/v2/oportunidades-negocio', body);
+  }
+
+  /**
+   * Actualización de una oportunidad de negocio (v1).
+   *
+   * Endpoint: PUT /pcrm/v1/oportunidades-negocio/{idReg} — body VoOportunidadNegocio.
+   */
+  async updateOportunidadNegocioV1(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updateOportunidadNegocioV1', `PUT /pcrm/v1/oportunidades-negocio/${idReg}`, body);
+    return this.put<Record<string, unknown>>(
+      `/pcrm/v1/oportunidades-negocio/${encodeURIComponent(idReg)}`,
+      body,
+    );
+  }
+
+  /**
+   * Actualización de una oportunidad de negocio (v2).
+   *
+   * Endpoint: PUT /pcrm/v2/oportunidades-negocio/{idReg} — body VoOportunidadNegocio.
+   */
+  async updateOportunidadNegocio(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updateOportunidadNegocio', `PUT /pcrm/v2/oportunidades-negocio/${idReg}`, body);
+    return this.put<Record<string, unknown>>(
+      `/pcrm/v2/oportunidades-negocio/${encodeURIComponent(idReg)}`,
+      body,
+    );
+  }
+
+  /**
+   * Actualización de los datos ampliados de una oportunidad de negocio.
+   *
+   * Endpoint: PUT /pcrm/v2/oportunidades-negocio/{idReg}/datos-ampliados — body VoContenidoVariableOpor.
+   */
+  async updateOportunidadNegocioDatosAmpliados(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updateOportunidadNegocioDatosAmpliados', `PUT /pcrm/v2/oportunidades-negocio/${idReg}/datos-ampliados`, body);
+    return this.put<Record<string, unknown>>(
+      `/pcrm/v2/oportunidades-negocio/${encodeURIComponent(idReg)}/datos-ampliados`,
+      body,
+    );
+  }
+
+  // ---------------------------------------------------------------------------
   // PRL — Prevención de Riesgos Laborales (v0.5.0)
   // ---------------------------------------------------------------------------
 
@@ -523,6 +845,837 @@ export class FreematicaClient extends BaseClient {
       throw new FreematicaError('not_found', `Persona no encontrada: ${idReg}`);
     }
     return item;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Personal extendido — lectura (personal-ext tools)
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Lista de personas — endpoint de sincronización incremental v2.
+   *
+   * Endpoint: GET /pers/v2/personal
+   *
+   * @param opts - Paginación y filtro opcional por fecha de modificación.
+   */
+  async listPersonalV2(opts: ListOptions & { fchmodificacion?: string } = {}): Promise<ListResult<Record<string, unknown>>> {
+    const url = new URL('placeholder://x/pers/v2/personal');
+    if (opts.items !== undefined) url.searchParams.set('items', String(opts.items));
+    if (opts.page !== undefined) url.searchParams.set('page', String(opts.page));
+    if (opts.fchmodificacion !== undefined) url.searchParams.set('fchmodificacion', opts.fchmodificacion);
+    const qs = url.searchParams.toString();
+    const path = qs ? `/pers/v2/personal?${qs}` : '/pers/v2/personal';
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(path);
+    return { items: data.items, total: Number(data.total) };
+  }
+
+  /**
+   * Lista paginada de datos de identificación del personal.
+   *
+   * Endpoint: GET /pers/v2/personal-identificacion
+   */
+  async listPersonalIdentificacion(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pers/v2/personal-identificacion', opts);
+  }
+
+  /**
+   * Lista paginada de notas de personal.
+   *
+   * Endpoint: GET /pers/v2/personal-notas
+   *
+   * @param opts - Paginación y filtro opcional por idReg de persona.
+   */
+  async listPersonalNotas(opts: ListOptions & { idReg?: string } = {}): Promise<ListResult<Record<string, unknown>>> {
+    const url = new URL('placeholder://x/pers/v2/personal-notas');
+    if (opts.items !== undefined) url.searchParams.set('items', String(opts.items));
+    if (opts.page !== undefined) url.searchParams.set('page', String(opts.page));
+    if (opts.idReg !== undefined) url.searchParams.set('idReg', opts.idReg);
+    const qs = url.searchParams.toString();
+    const path = qs ? `/pers/v2/personal-notas?${qs}` : '/pers/v2/personal-notas';
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(path);
+    return { items: data.items, total: Number(data.total) };
+  }
+
+  /**
+   * Detalle de una nota de personal por idReg.
+   *
+   * Endpoint: GET /pers/v2/personal-notas/{idReg}
+   */
+  async getPersonalNota(idReg: string): Promise<Record<string, unknown>> {
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(
+      `/pers/v2/personal-notas/${encodeURIComponent(idReg)}`,
+    );
+    const item = data.items?.[0];
+    if (item === undefined) {
+      throw new FreematicaError('not_found', `Nota de personal no encontrada: ${idReg}`);
+    }
+    return item;
+  }
+
+  /**
+   * Lista paginada de experiencias profesionales del personal.
+   *
+   * Endpoint: GET /pers/v1/personal-experiencias
+   *
+   * @param opts - Paginación y filtro opcional por idReg de persona.
+   */
+  async listPersonalExperiencias(opts: ListOptions & { idReg?: string } = {}): Promise<ListResult<Record<string, unknown>>> {
+    const url = new URL('placeholder://x/pers/v1/personal-experiencias');
+    if (opts.items !== undefined) url.searchParams.set('items', String(opts.items));
+    if (opts.page !== undefined) url.searchParams.set('page', String(opts.page));
+    if (opts.idReg !== undefined) url.searchParams.set('idReg', opts.idReg);
+    const qs = url.searchParams.toString();
+    const path = qs ? `/pers/v1/personal-experiencias?${qs}` : '/pers/v1/personal-experiencias';
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(path);
+    return { items: data.items, total: Number(data.total) };
+  }
+
+  /**
+   * Detalle de una experiencia profesional por idReg.
+   *
+   * Endpoint: GET /pers/v1/personal-experiencias/{idreg}
+   */
+  async getPersonalExperiencia(idReg: string): Promise<Record<string, unknown>> {
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(
+      `/pers/v1/personal-experiencias/${encodeURIComponent(idReg)}`,
+    );
+    const item = data.items?.[0];
+    if (item === undefined) {
+      throw new FreematicaError('not_found', `Experiencia no encontrada: ${idReg}`);
+    }
+    return item;
+  }
+
+  /**
+   * Lista paginada de formaciones del personal.
+   *
+   * Endpoint: GET /pers/v1/personal-formaciones
+   *
+   * @param opts - Paginación y filtro opcional por idReg de persona.
+   */
+  async listPersonalFormaciones(opts: ListOptions & { idReg?: string } = {}): Promise<ListResult<Record<string, unknown>>> {
+    const url = new URL('placeholder://x/pers/v1/personal-formaciones');
+    if (opts.items !== undefined) url.searchParams.set('items', String(opts.items));
+    if (opts.page !== undefined) url.searchParams.set('page', String(opts.page));
+    if (opts.idReg !== undefined) url.searchParams.set('idReg', opts.idReg);
+    const qs = url.searchParams.toString();
+    const path = qs ? `/pers/v1/personal-formaciones?${qs}` : '/pers/v1/personal-formaciones';
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(path);
+    return { items: data.items, total: Number(data.total) };
+  }
+
+  /**
+   * Detalle de una formación de personal por idReg.
+   *
+   * Endpoint: GET /pers/v1/personal-formaciones/{idReg}
+   */
+  async getPersonalFormacion(idReg: string): Promise<Record<string, unknown>> {
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(
+      `/pers/v1/personal-formaciones/${encodeURIComponent(idReg)}`,
+    );
+    const item = data.items?.[0];
+    if (item === undefined) {
+      throw new FreematicaError('not_found', `Formación no encontrada: ${idReg}`);
+    }
+    return item;
+  }
+
+  /**
+   * Lista paginada de contratos laborales del personal.
+   *
+   * Endpoint: GET /pers/v1/personal_contratos
+   */
+  async listPersonalContratos(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pers/v1/personal_contratos', opts);
+  }
+
+  /**
+   * Detalle de un contrato laboral por idReg.
+   *
+   * Endpoint: GET /pers/v1/personal_contratos/{idreg}
+   */
+  async getPersonalContrato(idReg: string): Promise<Record<string, unknown>> {
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(
+      `/pers/v1/personal_contratos/${encodeURIComponent(idReg)}`,
+    );
+    const item = data.items?.[0];
+    if (item === undefined) {
+      throw new FreematicaError('not_found', `Contrato laboral no encontrado: ${idReg}`);
+    }
+    return item;
+  }
+
+  /**
+   * Lista paginada de tramos horarios del personal (v1).
+   *
+   * Endpoint: GET /pers/v1/personal_tramos
+   */
+  async listPersonalTramos(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pers/v1/personal_tramos', opts);
+  }
+
+  /**
+   * Detalle de un tramo horario por idReg (v1).
+   *
+   * Endpoint: GET /pers/v1/personal_tramos/{idreg}
+   */
+  async getPersonalTramo(idReg: string): Promise<Record<string, unknown>> {
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(
+      `/pers/v1/personal_tramos/${encodeURIComponent(idReg)}`,
+    );
+    const item = data.items?.[0];
+    if (item === undefined) {
+      throw new FreematicaError('not_found', `Tramo horario no encontrado: ${idReg}`);
+    }
+    return item;
+  }
+
+  /**
+   * Lista de tramos horarios — endpoint de sincronización incremental v2.
+   *
+   * Endpoint: GET /pers/v2/personal/tramos
+   *
+   * @param opts - Paginación y filtro opcional por fecha de modificación.
+   */
+  async listPersonalTramosSync(opts: ListOptions & { fchmodificacion?: string } = {}): Promise<ListResult<Record<string, unknown>>> {
+    const url = new URL('placeholder://x/pers/v2/personal/tramos');
+    if (opts.items !== undefined) url.searchParams.set('items', String(opts.items));
+    if (opts.page !== undefined) url.searchParams.set('page', String(opts.page));
+    if (opts.fchmodificacion !== undefined) url.searchParams.set('fchmodificacion', opts.fchmodificacion);
+    const qs = url.searchParams.toString();
+    const path = qs ? `/pers/v2/personal/tramos?${qs}` : '/pers/v2/personal/tramos';
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(path);
+    return { items: data.items, total: Number(data.total) };
+  }
+
+  /**
+   * Detalle de un tramo horario por idReg (v2 — sincronización).
+   *
+   * Endpoint: GET /pers/v2/personal/tramos/{idreg}
+   */
+  async getPersonalTramoV2(idReg: string): Promise<Record<string, unknown>> {
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(
+      `/pers/v2/personal/tramos/${encodeURIComponent(idReg)}`,
+    );
+    const item = data.items?.[0];
+    if (item === undefined) {
+      throw new FreematicaError('not_found', `Tramo horario v2 no encontrado: ${idReg}`);
+    }
+    return item;
+  }
+
+  /**
+   * Lista paginada de datos de pago del personal.
+   *
+   * Endpoint: GET /pers/v1/personal_pago
+   */
+  async listPersonalPago(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pers/v1/personal_pago', opts);
+  }
+
+  /**
+   * Detalle de los datos de pago de una persona por idReg.
+   *
+   * Endpoint: GET /pers/v1/personal_pago/{idreg}
+   */
+  async getPersonalPago(idReg: string): Promise<Record<string, unknown>> {
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(
+      `/pers/v1/personal_pago/${encodeURIComponent(idReg)}`,
+    );
+    const item = data.items?.[0];
+    if (item === undefined) {
+      throw new FreematicaError('not_found', `Datos de pago no encontrados: ${idReg}`);
+    }
+    return item;
+  }
+
+  /**
+   * Lista paginada de datos adicionales del personal.
+   *
+   * Endpoint: GET /pers/v2/personal-adicionales
+   */
+  async listPersonalAdicionales(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pers/v2/personal-adicionales', opts);
+  }
+
+  /**
+   * Lista paginada de prórrogas de contratos laborales.
+   *
+   * Endpoint: GET /pers/v1/personal-prorroga
+   */
+  async listPersonalProrroga(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pers/v1/personal-prorroga', opts);
+  }
+
+  /**
+   * Detalle de una prórroga de contrato por idReg.
+   *
+   * Endpoint: GET /pers/v1/personal-prorroga/{idreg}
+   */
+  async getPersonalProrroga(idReg: string): Promise<Record<string, unknown>> {
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(
+      `/pers/v1/personal-prorroga/${encodeURIComponent(idReg)}`,
+    );
+    const item = data.items?.[0];
+    if (item === undefined) {
+      throw new FreematicaError('not_found', `Prórroga no encontrada: ${idReg}`);
+    }
+    return item;
+  }
+
+  /**
+   * Lista paginada de incidencias de personal.
+   *
+   * Endpoint: GET /pers/v2/incidencias
+   */
+  async listIncidenciasPersonal(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pers/v2/incidencias', opts);
+  }
+
+  /**
+   * Agenda de una persona (lista-like).
+   *
+   * Endpoint: GET /pers/v1/agenda-persona
+   *
+   * @param opts - Paginación y filtro opcional por idReg de persona.
+   */
+  async getAgendaPersona(opts: ListOptions & { idReg?: string } = {}): Promise<ListResult<Record<string, unknown>>> {
+    const url = new URL('placeholder://x/pers/v1/agenda-persona');
+    if (opts.items !== undefined) url.searchParams.set('items', String(opts.items));
+    if (opts.page !== undefined) url.searchParams.set('page', String(opts.page));
+    if (opts.idReg !== undefined) url.searchParams.set('idReg', opts.idReg);
+    const qs = url.searchParams.toString();
+    const path = qs ? `/pers/v1/agenda-persona?${qs}` : '/pers/v1/agenda-persona';
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(path);
+    return { items: data.items, total: Number(data.total) };
+  }
+
+  /**
+   * Lista paginada de equipamiento de ficha de seguridad.
+   *
+   * Endpoint: GET /pers/v2/equipamiento-ficha-seguridad
+   */
+  async listEquipamientoFichaSeguridad(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pers/v2/equipamiento-ficha-seguridad', opts);
+  }
+
+  /**
+   * Lista paginada de anticipos del personal.
+   *
+   * Endpoint: GET /pers/v2/personal/anticipos
+   */
+  async listAnticiposPersonal(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pers/v2/personal/anticipos', opts);
+  }
+
+  /**
+   * Detalle de un anticipo de personal por idReg.
+   *
+   * Endpoint: GET /pers/v2/personal/anticipos/{idReg}
+   */
+  async getAnticipoPersonal(idReg: string): Promise<Record<string, unknown>> {
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(
+      `/pers/v2/personal/anticipos/${encodeURIComponent(idReg)}`,
+    );
+    const item = data.items?.[0];
+    if (item === undefined) {
+      throw new FreematicaError('not_found', `Anticipo no encontrado: ${idReg}`);
+    }
+    return item;
+  }
+
+  /**
+   * Lista paginada del calendario personal.
+   *
+   * Endpoint: GET /pers/v2/personal-cal
+   */
+  async listCalendarioPersonal(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pers/v2/personal-cal', opts);
+  }
+
+  /**
+   * Detalle de una entrada del calendario personal por idReg.
+   *
+   * Endpoint: GET /pers/v2/personal-cal/{idReg}
+   */
+  async getCalendarioPersonal(idReg: string): Promise<Record<string, unknown>> {
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(
+      `/pers/v2/personal-cal/${encodeURIComponent(idReg)}`,
+    );
+    const item = data.items?.[0];
+    if (item === undefined) {
+      throw new FreematicaError('not_found', `Entrada de calendario personal no encontrada: ${idReg}`);
+    }
+    return item;
+  }
+
+  /**
+   * Lista paginada de documentos CPD.
+   *
+   * Endpoint: GET /pers/v1/cpd
+   */
+  async listCpd(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pers/v1/cpd', opts);
+  }
+
+  /**
+   * Detalle de un documento CPD por idReg.
+   *
+   * Endpoint: GET /pers/v1/cpd/{idreg}
+   */
+  async getCpd(idReg: string): Promise<Record<string, unknown>> {
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(
+      `/pers/v1/cpd/${encodeURIComponent(idReg)}`,
+    );
+    const item = data.items?.[0];
+    if (item === undefined) {
+      throw new FreematicaError('not_found', `Documento CPD no encontrado: ${idReg}`);
+    }
+    return item;
+  }
+
+  /**
+   * Lista de movimientos de un documento CPD.
+   *
+   * Endpoint: GET /pers/v1/cpd/{idreg}/movimientos
+   */
+  async listCpdMovimientos(idReg: string, opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>(
+      `/pers/v1/cpd/${encodeURIComponent(idReg)}/movimientos`,
+      opts,
+    );
+  }
+
+  /**
+   * Lista de documentos CPD firmados mediante VID.
+   *
+   * Endpoint: GET /pers/v1/cpd/firmados-vid
+   */
+  async listCpdFirmadosVid(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pers/v1/cpd/firmados-vid', opts);
+  }
+
+  /**
+   * Lista paginada de datos de IRPF del personal.
+   *
+   * Endpoint: GET /pers/v2/personal_irpf
+   */
+  async listPersonalIrpf(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pers/v2/personal_irpf', opts);
+  }
+
+  /**
+   * Detalle de los datos IRPF de una persona por idReg.
+   *
+   * Endpoint: GET /pers/v2/personal_irpf/{idreg}
+   */
+  async getPersonalIrpf(idReg: string): Promise<Record<string, unknown>> {
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(
+      `/pers/v2/personal_irpf/${encodeURIComponent(idReg)}`,
+    );
+    const item = data.items?.[0];
+    if (item === undefined) {
+      throw new FreematicaError('not_found', `Datos IRPF no encontrados: ${idReg}`);
+    }
+    return item;
+  }
+
+  /**
+   * Lista paginada de sesiones de formación.
+   *
+   * Endpoint: GET /pers/v1/sesiones-formacion
+   */
+  async listSesionesFormacion(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pers/v1/sesiones-formacion', opts);
+  }
+
+  /**
+   * Detalle de una sesión de formación por idReg.
+   *
+   * Endpoint: GET /pers/v1/sesiones-formacion/{idreg}
+   */
+  async getSesionFormacion(idReg: string): Promise<Record<string, unknown>> {
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(
+      `/pers/v1/sesiones-formacion/${encodeURIComponent(idReg)}`,
+    );
+    const item = data.items?.[0];
+    if (item === undefined) {
+      throw new FreematicaError('not_found', `Sesión de formación no encontrada: ${idReg}`);
+    }
+    return item;
+  }
+
+  /**
+   * Lista paginada de incidencias VSS (Vigilancia de la Salud).
+   *
+   * Endpoint: GET /pers/v2/vss-incidencias
+   */
+  async listVssIncidencias(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pers/v2/vss-incidencias', opts);
+  }
+
+  /**
+   * Detalle de una incidencia VSS por idReg.
+   *
+   * Endpoint: GET /pers/v2/vss-incidencias/{idReg}
+   */
+  async getVssIncidencia(idReg: string): Promise<Record<string, unknown>> {
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(
+      `/pers/v2/vss-incidencias/${encodeURIComponent(idReg)}`,
+    );
+    const item = data.items?.[0];
+    if (item === undefined) {
+      throw new FreematicaError('not_found', `Incidencia VSS no encontrada: ${idReg}`);
+    }
+    return item;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Personal extendido — escritura (personal-ext write tools)
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Obtiene la persona para hacer merge en el update (usa v1 como el listado).
+   *
+   * Endpoint: GET /pers/v1/personal/{idreg}
+   */
+  async getPersonaForUpdate(idReg: string): Promise<Record<string, unknown>> {
+    return this.getPersona(idReg);
+  }
+
+  /**
+   * Alta de persona.
+   *
+   * Endpoint: POST /pers/v1/personal — body VoPersonal (VSSPER_*).
+   */
+  async createPersona(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPersona', 'POST /pers/v1/personal', body);
+    return this.post<Record<string, unknown>>('/pers/v1/personal', body);
+  }
+
+  /**
+   * Actualización de persona.
+   *
+   * Endpoint: PUT /pers/v1/personal/{idReg} — body VoPersonal completo.
+   */
+  async updatePersona(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePersona', `PUT /pers/v1/personal/${idReg}`, body);
+    return this.put<Record<string, unknown>>(
+      `/pers/v1/personal/${encodeURIComponent(idReg)}`,
+      body,
+    );
+  }
+
+  /**
+   * Alta de identificación de personal.
+   *
+   * Endpoint: POST /pers/v1/personal-identificacion/{idreg}
+   */
+  async createPersonalIdentificacion(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPersonalIdentificacion', `POST /pers/v1/personal-identificacion/${idReg}`, body);
+    return this.post<Record<string, unknown>>(
+      `/pers/v1/personal-identificacion/${encodeURIComponent(idReg)}`,
+      body,
+    );
+  }
+
+  /**
+   * Alta de nota de personal.
+   *
+   * Endpoint: POST /pers/v2/personal-notas — body VoPersonalNotas (PERNOT_*).
+   */
+  async createPersonalNota(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPersonalNota', 'POST /pers/v2/personal-notas', body);
+    return this.post<Record<string, unknown>>('/pers/v2/personal-notas', body);
+  }
+
+  /**
+   * Actualización de nota de personal.
+   *
+   * Endpoint: PUT /pers/v2/personal-notas/{idReg}
+   */
+  async updatePersonalNota(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePersonalNota', `PUT /pers/v2/personal-notas/${idReg}`, body);
+    return this.put<Record<string, unknown>>(
+      `/pers/v2/personal-notas/${encodeURIComponent(idReg)}`,
+      body,
+    );
+  }
+
+  /**
+   * Alta de experiencia profesional de personal.
+   *
+   * Endpoint: POST /pers/v2/personal-experiencia — body VoPersonalExperiencias (PEREX_*).
+   */
+  async createPersonalExperiencia(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPersonalExperiencia', 'POST /pers/v2/personal-experiencia', body);
+    return this.post<Record<string, unknown>>('/pers/v2/personal-experiencia', body);
+  }
+
+  /**
+   * Alta de formación de personal.
+   *
+   * Endpoint: POST /pers/v2/personal-formaciones
+   */
+  async createPersonalFormacion(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPersonalFormacion', 'POST /pers/v2/personal-formaciones', body);
+    return this.post<Record<string, unknown>>('/pers/v2/personal-formaciones', body);
+  }
+
+  /**
+   * Actualización de formación de personal.
+   *
+   * NOTA: el GET de lectura es v1 (/pers/v1/personal-formaciones/{idReg}) pero
+   * el endpoint de escritura es v2. Esta asimetría está en la colección Postman
+   * — no unificar la versión.
+   * Endpoint: PUT /pers/v2/personal-formaciones/{idReg}
+   */
+  async updatePersonalFormacion(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePersonalFormacion', `PUT /pers/v2/personal-formaciones/${idReg}`, body);
+    return this.put<Record<string, unknown>>(
+      `/pers/v2/personal-formaciones/${encodeURIComponent(idReg)}`,
+      body,
+    );
+  }
+
+  /**
+   * Alta de incidencia base.
+   *
+   * Endpoint: POST /pers/v2/incidencias-base
+   */
+  async createIncidenciaBase(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createIncidenciaBase', 'POST /pers/v2/incidencias-base', body);
+    return this.post<Record<string, unknown>>('/pers/v2/incidencias-base', body);
+  }
+
+  /**
+   * Actualización de incidencia base (cierre / fecha de fin).
+   *
+   * Endpoint: PUT /pers/v2/incidencias-base/{idReg}
+   */
+  async updateIncidenciaBase(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updateIncidenciaBase', `PUT /pers/v2/incidencias-base/${idReg}`, body);
+    return this.put<Record<string, unknown>>(
+      `/pers/v2/incidencias-base/${encodeURIComponent(idReg)}`,
+      body,
+    );
+  }
+
+  /**
+   * Alta de datos de pago de personal.
+   *
+   * Endpoint: POST /pers/v1/personal_pago
+   */
+  async createPersonalPago(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPersonalPago', 'POST /pers/v1/personal_pago', body);
+    return this.post<Record<string, unknown>>('/pers/v1/personal_pago', body);
+  }
+
+  /**
+   * Actualización de datos de pago de personal.
+   *
+   * Endpoint: PUT /pers/v1/personal_pago/{idreg}
+   */
+  async updatePersonalPago(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePersonalPago', `PUT /pers/v1/personal_pago/${idReg}`, body);
+    return this.put<Record<string, unknown>>(
+      `/pers/v1/personal_pago/${encodeURIComponent(idReg)}`,
+      body,
+    );
+  }
+
+  /**
+   * Alta de tramo horario de personal.
+   *
+   * Endpoint: POST /pers/v1/personal_tramos — body VoPersonalTramos (PERHH_*).
+   */
+  async createPersonalTramo(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPersonalTramo', 'POST /pers/v1/personal_tramos', body);
+    return this.post<Record<string, unknown>>('/pers/v1/personal_tramos', body);
+  }
+
+  /**
+   * Actualización de tramo horario de personal.
+   *
+   * Endpoint: PUT /pers/v1/personal_tramos/{idreg}
+   */
+  async updatePersonalTramo(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePersonalTramo', `PUT /pers/v1/personal_tramos/${idReg}`, body);
+    return this.put<Record<string, unknown>>(
+      `/pers/v1/personal_tramos/${encodeURIComponent(idReg)}`,
+      body,
+    );
+  }
+
+  /**
+   * Alta de contrato laboral de personal.
+   *
+   * Endpoint: POST /pers/v1/personal_contratos — body VoPersonalContratos (PERCTRAB_*).
+   */
+  async createPersonalContrato(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPersonalContrato', 'POST /pers/v1/personal_contratos', body);
+    return this.post<Record<string, unknown>>('/pers/v1/personal_contratos', body);
+  }
+
+  /**
+   * Actualización de contrato laboral de personal.
+   *
+   * Endpoint: PUT /pers/v1/personal_contratos/{idreg}
+   */
+  async updatePersonalContrato(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePersonalContrato', `PUT /pers/v1/personal_contratos/${idReg}`, body);
+    return this.put<Record<string, unknown>>(
+      `/pers/v1/personal_contratos/${encodeURIComponent(idReg)}`,
+      body,
+    );
+  }
+
+  /**
+   * Alta de dato adicional de personal.
+   *
+   * Endpoint: POST /pers/v2/personal-adicionales — body VoPersonalAdicionales (VSSPERA_*).
+   */
+  async createPersonalAdicional(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPersonalAdicional', 'POST /pers/v2/personal-adicionales', body);
+    return this.post<Record<string, unknown>>('/pers/v2/personal-adicionales', body);
+  }
+
+  /**
+   * Actualización de dato adicional de personal.
+   *
+   * Endpoint: PUT /pers/v2/personal-adicionales/{idReg}
+   */
+  async updatePersonalAdicional(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePersonalAdicional', `PUT /pers/v2/personal-adicionales/${idReg}`, body);
+    return this.put<Record<string, unknown>>(
+      `/pers/v2/personal-adicionales/${encodeURIComponent(idReg)}`,
+      body,
+    );
+  }
+
+  /**
+   * Alta de anticipo de personal.
+   *
+   * Endpoint: POST /pers/v2/personal/anticipos
+   */
+  async createAnticipoPersonal(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createAnticipoPersonal', 'POST /pers/v2/personal/anticipos', body);
+    return this.post<Record<string, unknown>>('/pers/v2/personal/anticipos', body);
+  }
+
+  /**
+   * Alta de entrada del calendario personal.
+   *
+   * Endpoint: POST /pers/v2/personal-cal
+   */
+  async createCalendarioPersonal(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createCalendarioPersonal', 'POST /pers/v2/personal-cal', body);
+    return this.post<Record<string, unknown>>('/pers/v2/personal-cal', body);
+  }
+
+  /**
+   * Actualización de entrada del calendario personal.
+   *
+   * Endpoint: PUT /pers/v2/personal-cal/{idReg}
+   */
+  async updateCalendarioPersonal(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updateCalendarioPersonal', `PUT /pers/v2/personal-cal/${idReg}`, body);
+    return this.put<Record<string, unknown>>(
+      `/pers/v2/personal-cal/${encodeURIComponent(idReg)}`,
+      body,
+    );
+  }
+
+  /**
+   * Actualización masiva del CPD.
+   *
+   * Endpoint: POST /pers/v1/cpd/actualizar
+   */
+  async updateCpdBulk(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updateCpdBulk', 'POST /pers/v1/cpd/actualizar', body);
+    return this.post<Record<string, unknown>>('/pers/v1/cpd/actualizar', body);
+  }
+
+  /**
+   * Gestión de un documento CPD (aprobar, rechazar, firmar, etc.).
+   *
+   * Endpoint: PUT /pers/v1/cpd/{idreg}/gestion
+   */
+  async updateCpdGestion(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updateCpdGestion', `PUT /pers/v1/cpd/${idReg}/gestion`, body);
+    return this.put<Record<string, unknown>>(
+      `/pers/v1/cpd/${encodeURIComponent(idReg)}/gestion`,
+      body,
+    );
+  }
+
+  /**
+   * Alta de datos IRPF de personal.
+   *
+   * Endpoint: POST /pers/v2/personal_irpf
+   */
+  async createPersonalIrpf(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPersonalIrpf', 'POST /pers/v2/personal_irpf', body);
+    return this.post<Record<string, unknown>>('/pers/v2/personal_irpf', body);
+  }
+
+  /**
+   * Actualización de datos IRPF de personal.
+   *
+   * Endpoint: PUT /pers/v2/personal_irpf/{idreg}
+   */
+  async updatePersonalIrpf(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePersonalIrpf', `PUT /pers/v2/personal_irpf/${idReg}`, body);
+    return this.put<Record<string, unknown>>(
+      `/pers/v2/personal_irpf/${encodeURIComponent(idReg)}`,
+      body,
+    );
+  }
+
+  /**
+   * Alta de datos adicionales IRPF (irpf_ad).
+   *
+   * Endpoint: POST /pers/v2/personal_irpf_ad/{idreg}
+   */
+  async createPersonalIrpfAd(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPersonalIrpfAd', `POST /pers/v2/personal_irpf_ad/${idReg}`, body);
+    return this.post<Record<string, unknown>>(
+      `/pers/v2/personal_irpf_ad/${encodeURIComponent(idReg)}`,
+      body,
+    );
+  }
+
+  /**
+   * Actualización de datos adicionales IRPF (irpf_ad).
+   *
+   * Endpoint: PUT /pers/v2/personal_irpf_ad/{idreg}
+   */
+  async updatePersonalIrpfAd(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePersonalIrpfAd', `PUT /pers/v2/personal_irpf_ad/${idReg}`, body);
+    return this.put<Record<string, unknown>>(
+      `/pers/v2/personal_irpf_ad/${encodeURIComponent(idReg)}`,
+      body,
+    );
+  }
+
+  /**
+   * Actualización del preventor laboral.
+   *
+   * Endpoint: PUT /pers/v1/control/preventor
+   */
+  async updatePreventor(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePreventor', 'PUT /pers/v1/control/preventor', body);
+    return this.put<Record<string, unknown>>('/pers/v1/control/preventor', body);
+  }
+
+  /**
+   * Actualización del estado del preventor laboral.
+   *
+   * Endpoint: POST /pers/v2/preventor/actualizar-estado
+   */
+  async updatePreventorEstado(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePreventorEstado', 'POST /pers/v2/preventor/actualizar-estado', body);
+    return this.post<Record<string, unknown>>('/pers/v2/preventor/actualizar-estado', body);
   }
 
   // ---------------------------------------------------------------------------
@@ -2159,6 +3312,570 @@ export class FreematicaClient extends BaseClient {
   }
 
   // ---------------------------------------------------------------------------
+  // pgrl — clientes v1
+  // ---------------------------------------------------------------------------
+
+  async listClientesV1(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pgrl/v1/clientes', opts);
+  }
+
+  async getClienteV1(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/pgrl/v1/clientes/${encodeURIComponent(idReg)}`);
+  }
+
+  // ---------------------------------------------------------------------------
+  // pgrl — contactos-clientes v1
+  // ---------------------------------------------------------------------------
+
+  async listContactosClientesV1(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pgrl/v1/contactos-clientes', opts);
+  }
+
+  // ---------------------------------------------------------------------------
+  // pgrl — localizaciones detail endpoints
+  // ---------------------------------------------------------------------------
+
+  async getLocalizacionCobroClienteV1(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/pgrl/v1/localizaciones-cobro-clientes/${encodeURIComponent(idReg)}`);
+  }
+
+  async listLocalizacionesCobroClientesV1(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pgrl/v1/localizaciones-cobro-clientes', opts);
+  }
+
+  async getLocalizacionCobroClienteV2(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/pgrl/v2/localizaciones-cobro-clientes/${encodeURIComponent(idReg)}`);
+  }
+
+  async listLocalizacionesEnvioClientesV1(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pgrl/v1/localizaciones-envio-clientes', opts);
+  }
+
+  async getLocalizacionEnvioClienteV1(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/pgrl/v1/localizaciones-envio-clientes/${encodeURIComponent(idReg)}`);
+  }
+
+  async getLocalizacionEnvioClienteV2(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/pgrl/v2/localizaciones-envio-clientes/${encodeURIComponent(idReg)}`);
+  }
+
+  async getLocalizacionFacturaClienteV1(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/pgrl/v1/localizaciones-factura-clientes/${encodeURIComponent(idReg)}`);
+  }
+
+  async listLocalizacionesServicioClientesV1(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pgrl/v1/localizaciones-servicio-clientes', opts);
+  }
+
+  async getLocalizacionServicioClienteV1(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/pgrl/v1/localizaciones-servicio-clientes/${encodeURIComponent(idReg)}`);
+  }
+
+  async getLocalizacionServicioClienteV2(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/pgrl/v2/localizaciones-servicio-clientes/${encodeURIComponent(idReg)}`);
+  }
+
+  async listLocalizacionesPagoProveedoresV1(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pgrl/v1/localizaciones-pago-proveedores', opts);
+  }
+
+  async getLocalizacionPagoProveedorV1(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/pgrl/v1/localizaciones-pago-proveedores/${encodeURIComponent(idReg)}`);
+  }
+
+  async getLocalizacionPagoProveedorV2(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/pgrl/v2/localizaciones-pago-proveedores/${encodeURIComponent(idReg)}`);
+  }
+
+  async createLocalizacionPagoProveedor(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createLocalizacionPagoProveedor', 'POST /pgrl/v2/localizaciones-pago-proveedores', body);
+    return this.post<Record<string, unknown>>('/pgrl/v2/localizaciones-pago-proveedores', body);
+  }
+
+  async updateLocalizacionPagoProveedor(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updateLocalizacionPagoProveedor', `PUT /pgrl/v2/localizaciones-pago-proveedores/${idReg}`, body);
+    return this.put<Record<string, unknown>>(`/pgrl/v2/localizaciones-pago-proveedores/${encodeURIComponent(idReg)}`, body);
+  }
+
+  // ---------------------------------------------------------------------------
+  // pgrl — proveedores v1
+  // ---------------------------------------------------------------------------
+
+  async listProveedoresV1(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pgrl/v1/proveedores', opts);
+  }
+
+  async createProveedor(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createProveedor', 'POST /pgrl/v2/proveedores', body);
+    return this.post<Record<string, unknown>>('/pgrl/v2/proveedores', body);
+  }
+
+  async updateProveedor(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updateProveedor', `PUT /pgrl/v2/proveedores/${idReg}`, body);
+    return this.put<Record<string, unknown>>(`/pgrl/v2/proveedores/${encodeURIComponent(idReg)}`, body);
+  }
+
+  // ---------------------------------------------------------------------------
+  // pgrl — cargos-clientes
+  // ---------------------------------------------------------------------------
+
+  async listCargosClientes(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pgrl/v2/cargos-clientes', opts);
+  }
+
+  async getCargoCliente(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/pgrl/v2/cargos-clientes/${encodeURIComponent(idReg)}`);
+  }
+
+  // ---------------------------------------------------------------------------
+  // pgrl — calendarios festivos
+  // ---------------------------------------------------------------------------
+
+  async listCalenFestivos(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pgrl/v2/calen-festivos', opts);
+  }
+
+  async getCalenFestivo(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/pgrl/v2/calen-festivos/${encodeURIComponent(idReg)}`);
+  }
+
+  async createCalenFestivo(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createCalenFestivo', 'POST /pgrl/v2/calen-festivos', body);
+    return this.post<Record<string, unknown>>('/pgrl/v2/calen-festivos', body);
+  }
+
+  async updateCalenFestivo(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updateCalenFestivo', `PUT /pgrl/v2/calen-festivos/${idReg}`, body);
+    return this.put<Record<string, unknown>>(`/pgrl/v2/calen-festivos/${encodeURIComponent(idReg)}`, body);
+  }
+
+  async updateCalenFestivoDet(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updateCalenFestivoDet', `PUT /pgrl/v2/calen-festivos-det/${idReg}`, body);
+    return this.put<Record<string, unknown>>(`/pgrl/v2/calen-festivos-det/${encodeURIComponent(idReg)}`, body);
+  }
+
+  // ---------------------------------------------------------------------------
+  // pgrl — catálogos dedicados
+  // ---------------------------------------------------------------------------
+
+  async listDelegacionesV1(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pgrl/v1/delegaciones', opts);
+  }
+
+  async getDelegacionV1(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/pgrl/v1/delegaciones/${encodeURIComponent(idReg)}`);
+  }
+
+  async listDelegacionesAgrupCod(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pgrl/v1/delegaciones/agrupcod', opts);
+  }
+
+  async listDelegacionesV2(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pgrl/v2/delegaciones', opts);
+  }
+
+  async getDelegacionV2(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/pgrl/v2/delegaciones/${encodeURIComponent(idReg)}`);
+  }
+
+  async listEmpresasV1(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pgrl/v1/empresas', opts);
+  }
+
+  async getEmpresaV1(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/pgrl/v1/empresas/${encodeURIComponent(idReg)}`);
+  }
+
+  async listPaisesV1(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pgrl/v1/paises', opts);
+  }
+
+  async listProvinciasV1(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pgrl/v1/provincias', opts);
+  }
+
+  async listNacionalidades(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pgrl/v1/nacionalidades', opts);
+  }
+
+  async listPoblaciones(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pgrl/v2/poblaciones', opts);
+  }
+
+  async getPoblacion(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/pgrl/v2/poblaciones/${encodeURIComponent(idReg)}`);
+  }
+
+  async listSeriesV2(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pgrl/v2/series', opts);
+  }
+
+  async listLineasNegocio(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pgrl/v2/lineas-negocio', opts);
+  }
+
+  async listBancos(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pgrl/v2/bancos', opts);
+  }
+
+  async listTiposImpuestos(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pgrl/v2/tipos-impuestos', opts);
+  }
+
+  async getTipoImpuesto(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/pgrl/v2/tipos-impuestos/${encodeURIComponent(idReg)}`);
+  }
+
+  async listUsuariosSatelite(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pgrl/v1/usuarios-satelite', opts);
+  }
+
+  async getConfiguracionUsuario(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/pgrl/v1/configuracion-usuario/${encodeURIComponent(idReg)}`);
+  }
+
+  async listAuditoriaProcesos(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pgrl/v2/auditoria-procesos', opts);
+  }
+
+  // ---------------------------------------------------------------------------
+  // pgrl — instaladores
+  // ---------------------------------------------------------------------------
+
+  async listInstaladores(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pgrl/v1/instaladores', opts);
+  }
+
+  async getInstalador(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/pgrl/v1/instaladores/${encodeURIComponent(idReg)}`);
+  }
+
+  async getInstaladorStocks(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/pgrl/v1/instaladores/${encodeURIComponent(idReg)}/stocks`);
+  }
+
+  async listInstaladorPropuestasCompras(idReg: string, opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>(`/pgrl/v1/instaladores/${encodeURIComponent(idReg)}/propuestas-compras`, opts);
+  }
+
+  async createInstaladorPropuestaCompra(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createInstaladorPropuestaCompra', `POST /pgrl/v1/instaladores/${idReg}/propuestas-compras`, body);
+    return this.post<Record<string, unknown>>(`/pgrl/v1/instaladores/${encodeURIComponent(idReg)}/propuestas-compras`, body);
+  }
+
+  async getParteInstalacion(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/pgrl/v1/partes-instalacion/${encodeURIComponent(idReg)}`);
+  }
+
+  // ---------------------------------------------------------------------------
+  // pgrl — correos
+  // ---------------------------------------------------------------------------
+
+  async listCorreosV2(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pgrl/v2/correos', opts);
+  }
+
+  async getCorreoV2(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/pgrl/v2/correos/${encodeURIComponent(idReg)}`);
+  }
+
+  async listCorreosDestinatarios(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pgrl/v2/correos/destinatarios', opts);
+  }
+
+  async getCorreosTotales(): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>('/pgrl/v2/correos/totales');
+  }
+
+  async listCorreoV1(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pgrl/v1/correo', opts);
+  }
+
+  async createCorreoV1(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createCorreoV1', 'POST /pgrl/v1/correo', body);
+    return this.post<Record<string, unknown>>('/pgrl/v1/correo', body);
+  }
+
+  async createCorreoV2(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createCorreoV2', 'POST /pgrl/v2/correos', body);
+    return this.post<Record<string, unknown>>('/pgrl/v2/correos', body);
+  }
+
+  async updateCorreoEstadoV1(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updateCorreoEstadoV1', `PUT /pgrl/v1/correo/${idReg}/estado`, body);
+    return this.put<Record<string, unknown>>(`/pgrl/v1/correo/${encodeURIComponent(idReg)}/estado`, body);
+  }
+
+  async updateCorreoEstadoV2(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updateCorreoEstadoV2', `PUT /pgrl/v2/correos/${idReg}/estado`, body);
+    return this.put<Record<string, unknown>>(`/pgrl/v2/correos/${encodeURIComponent(idReg)}/estado`, body);
+  }
+
+  async verificarMail(email: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/pgrl/v2/control/mail/verificar?email=${encodeURIComponent(email)}`);
+  }
+
+  async mailingUnsubscribe(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/pgrl/v1/mailing/unsubscribe/${encodeURIComponent(idReg)}`);
+  }
+
+  async mailingSubscribe(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/pgrl/v1/mailing/subscribe/${encodeURIComponent(idReg)}`);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Fase 8 — módulos pequeños
+  // ---------------------------------------------------------------------------
+
+  // pett — ETT
+  async listPettPeticionesServ(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pett/v2/peticiones-serv', opts);
+  }
+
+  async listPettPeticionesServPerso(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pett/v2/peticiones-serv-perso', opts);
+  }
+
+  async listPettOfertas(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pett/v2/ofertas', opts);
+  }
+
+  async listPettPartesEttC(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pett/v1/partes_ett_c', opts);
+  }
+
+  async createPettPeticionServ(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPettPeticionServ', 'POST /pett/v2/peticiones-serv', body);
+    return this.post<Record<string, unknown>>('/pett/v2/peticiones-serv', body);
+  }
+
+  async createPettPeticionServPerso(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPettPeticionServPerso', 'POST /pett/v2/peticiones-serv/perso', body);
+    return this.post<Record<string, unknown>>('/pett/v2/peticiones-serv/perso', body);
+  }
+
+  async updatePettPeticionServ(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePettPeticionServ', `PUT /pett/v2/peticiones-serv/${idReg}`, body);
+    return this.put<Record<string, unknown>>(`/pett/v2/peticiones-serv/${encodeURIComponent(idReg)}`, body);
+  }
+
+  async updatePettPeticionServPersoEstado(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePettPeticionServPersoEstado', `PUT /pett/v2/peticiones-serv/perso/estado/${idReg}`, body);
+    return this.put<Record<string, unknown>>(`/pett/v2/peticiones-serv/perso/estado/${encodeURIComponent(idReg)}`, body);
+  }
+
+  async updatePettPeticionServDuplicar(idReg: string): Promise<Record<string, unknown>> {
+    this.logWrite('updatePettPeticionServDuplicar', `PUT /pett/v2/peticiones-serv/duplicar/${idReg}`, {});
+    return this.put<Record<string, unknown>>(`/pett/v2/peticiones-serv/duplicar/${encodeURIComponent(idReg)}`, {});
+  }
+
+  async createPettGestionPartesEttC(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPettGestionPartesEttC', 'POST /pett/v1/gestion_partes_ett_c', body);
+    return this.post<Record<string, unknown>>('/pett/v1/gestion_partes_ett_c', body);
+  }
+
+  async updatePettProcesoServicioFin(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePettProcesoServicioFin', `PUT /pett/v2/procesos_servicio_fin/${idReg}`, body);
+    return this.put<Record<string, unknown>>(`/pett/v2/procesos_servicio_fin/${encodeURIComponent(idReg)}`, body);
+  }
+
+  async updatePettProcesoServicio(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePettProcesoServicio', `PUT /pett/v2/procesos-servicio/${idReg}`, body);
+    return this.put<Record<string, unknown>>(`/pett/v2/procesos-servicio/${encodeURIComponent(idReg)}`, body);
+  }
+
+  async updatePettProcesoServicioProrroga(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePettProcesoServicioProrroga', `PUT /pett/v2/procesos-servicio-prorrogas/${idReg}`, body);
+    return this.put<Record<string, unknown>>(`/pett/v2/procesos-servicio-prorrogas/${encodeURIComponent(idReg)}`, body);
+  }
+
+  // pkai — KAIROS fichajes
+  async listPkaiHistoricosV1(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pkai/v1/historicos', opts);
+  }
+
+  async listPkaiHistoricosV2(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pkai/v2/historicos', opts);
+  }
+
+  async listPkaiTiposMarcajes(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pkai/v1/tiposmarcajes', opts);
+  }
+
+  async createPkaiMarcaje(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPkaiMarcaje', 'POST /pkai/v1/marcajes', body);
+    return this.post<Record<string, unknown>>('/pkai/v1/marcajes', body);
+  }
+
+  // pedv — pedidos venta portal
+  async listPedvPedidos(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pedv/v1/pedidos', opts);
+  }
+
+  async listPedvPedidosLineas(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pedv/v1/pedidos-lineas', opts);
+  }
+
+  async createPedvPedidoServir(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPedvPedidoServir', `POST /pedv/v1/pedidos/${idReg}/servir`, body);
+    return this.post<Record<string, unknown>>(`/pedv/v1/pedidos/${encodeURIComponent(idReg)}/servir`, body);
+  }
+
+  async updatePedvServirPedidoV2(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePedvServirPedidoV2', `PUT /pedv/v2/control/servir-pedidos/${idReg}`, body);
+    return this.put<Record<string, unknown>>(`/pedv/v2/control/servir-pedidos/${encodeURIComponent(idReg)}`, body);
+  }
+
+  // pfree — IPs internas/ERP
+  async listPfreeIps(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pfree/v2/ips', opts);
+  }
+
+  async listPfreeIpsErp(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pfree/v2/ips-erp', opts);
+  }
+
+  async getPfreeIp(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/pfree/v2/ips/${encodeURIComponent(idReg)}`);
+  }
+
+  async getPfreeIpErp(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/pfree/v2/ips-erp/${encodeURIComponent(idReg)}`);
+  }
+
+  // pdir — CSM indicadores
+  async listPdirCsmGrupoIndicador(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pdir/v1/csm/grupoindicador', opts);
+  }
+
+  async listPdirCsmIndicador(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pdir/v1/csm/indicador', opts);
+  }
+
+  async getPdirCsmIndicador(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/pdir/v1/csm/indicador/${encodeURIComponent(idReg)}`);
+  }
+
+  // pgdoc — documentos electrónicos
+  async listPgdocEdocs(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pgdoc/v2/edocs/docs', opts);
+  }
+
+  // pcuo — beneficiarios y partes
+  async listPcuoBeneficiarios(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pcuo/v2/beneficiarios', opts);
+  }
+
+  async getPcuoBeneficiario(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/pcuo/v2/beneficiarios/${encodeURIComponent(idReg)}`);
+  }
+
+  async createPcuoBeneficiario(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPcuoBeneficiario', 'POST /pcuo/v2/beneficiarios', body);
+    return this.post<Record<string, unknown>>('/pcuo/v2/beneficiarios', body);
+  }
+
+  async updatePcuoBeneficiario(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePcuoBeneficiario', `PUT /pcuo/v2/beneficiarios/${idReg}`, body);
+    return this.put<Record<string, unknown>>(`/pcuo/v2/beneficiarios/${encodeURIComponent(idReg)}`, body);
+  }
+
+  async listPcuoPartes(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pcuo/v2/partes', opts);
+  }
+
+  async getPcuoParte(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/pcuo/v2/partes/${encodeURIComponent(idReg)}`);
+  }
+
+  async createPcuoParte(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPcuoParte', 'POST /pcuo/v2/partes', body);
+    return this.post<Record<string, unknown>>('/pcuo/v2/partes', body);
+  }
+
+  async updatePcuoParte(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePcuoParte', `PUT /pcuo/v2/partes/${idReg}`, body);
+    return this.put<Record<string, unknown>>(`/pcuo/v2/partes/${encodeURIComponent(idReg)}`, body);
+  }
+
+  // mcom — usuarios comunicaciones
+  async listMcomUsuarios(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/mcom/v2/usuarios', opts);
+  }
+
+  async getMcomUsuario(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/mcom/v2/usuarios/${encodeURIComponent(idReg)}`);
+  }
+
+  async createMcomUsuario(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createMcomUsuario', 'POST /mcom/v2/usuarios', body);
+    return this.post<Record<string, unknown>>('/mcom/v2/usuarios', body);
+  }
+
+  async updateMcomUsuario(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updateMcomUsuario', `PUT /mcom/v2/usuarios/${idReg}`, body);
+    return this.put<Record<string, unknown>>(`/mcom/v2/usuarios/${encodeURIComponent(idReg)}`, body);
+  }
+
+  // ppde — portal empleado
+  async listPpdeConfiguracionAccesoUsuario(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/ppde/v2/configuracion-acceso-usuario', opts);
+  }
+
+  async getPpdeConfiguracionAccesoUsuario(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/ppde/v2/configuracion-acceso-usuario/${encodeURIComponent(idReg)}`);
+  }
+
+  async listPpdePersonalDoc(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/ppde/v1/personal_doc', opts);
+  }
+
+  async getPpdePersonalDoc(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/ppde/v1/personal_doc/${encodeURIComponent(idReg)}`);
+  }
+
+  async listPpdeSolicitudVacaciones(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/ppde/v2/solicitud-vacaciones', opts);
+  }
+
+  async getPpdeSolicitudVacacion(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/ppde/v2/solicitud-vacaciones/${encodeURIComponent(idReg)}`);
+  }
+
+  async updatePpdeSolicitudVacacion(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePpdeSolicitudVacacion', `PUT /ppde/v2/solicitud-vacaciones/${idReg}`, body);
+    return this.put<Record<string, unknown>>(`/ppde/v2/solicitud-vacaciones/${encodeURIComponent(idReg)}`, body);
+  }
+
+  async createPpdeRecordatorioFirma(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPpdeRecordatorioFirma', 'POST /ppde/v2/recordatorio_firma', body);
+    return this.post<Record<string, unknown>>('/ppde/v2/recordatorio_firma', body);
+  }
+
+  // comp — compras
+  async createCompAlbaranCompra(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createCompAlbaranCompra', 'POST /comp/v2/albaranes-compras', body);
+    return this.post<Record<string, unknown>>('/comp/v2/albaranes-compras', body);
+  }
+
+  async createCompRegistroGastosContrato(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createCompRegistroGastosContrato', 'POST /comp/v2/registro-gastos-contratos', body);
+    return this.post<Record<string, unknown>>('/comp/v2/registro-gastos-contratos', body);
+  }
+
+  // psel — selección
+  async createPselCandidato(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPselCandidato', 'POST /psel/v2/control/candidatos', body);
+    return this.post<Record<string, unknown>>('/psel/v2/control/candidatos', body);
+  }
+
+  // ptes — tesorería
+  async createPtesImportarFicheroN43(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPtesImportarFicheroN43', 'POST /ptes/v1/importar-fichero-n43', body);
+    return this.post<Record<string, unknown>>('/ptes/v1/importar-fichero-n43', body);
+  }
+
+  // ---------------------------------------------------------------------------
   // Internal helpers
   // ---------------------------------------------------------------------------
 
@@ -2196,6 +3913,1171 @@ export class FreematicaClient extends BaseClient {
     const fullPath = url.pathname + (url.search ? url.search : '');
     const data = await this.get<FreematicaListData<T>>(fullPath);
     return { items: data.items, total: Number(data.total) };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Vínculos persona↔servicio (v0.10.0)
+  // ---------------------------------------------------------------------------
+
+  /** Lista paginada de vínculos entre personas y servicios. */
+  async listVinculosPersonasServicios(opts: {
+    page?: number;
+    items?: number;
+    order?: string;
+  }): Promise<ListResult<Record<string, unknown>>> {
+    const url = new URL('https://placeholder/pvss/v2/vinculos-personas-servicios');
+    if (opts.items !== undefined) url.searchParams.set('items', String(opts.items));
+    if (opts.page !== undefined) url.searchParams.set('page', String(opts.page));
+    if (opts.order !== undefined) url.searchParams.set('order', opts.order);
+    const path = url.pathname + (url.search ? url.search : '');
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(path);
+    return { items: data.items, total: Number(data.total) };
+  }
+
+  /** Detalle de un vínculo persona-servicio por `idReg` opaco. */
+  async getVinculoPersonaServicio(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(
+      `/pvss/v2/vinculos-personas-servicios/${encodeURIComponent(idReg)}`,
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Habilitaciones CAE (v0.10.0)
+  // ---------------------------------------------------------------------------
+
+  /** Lista paginada de habilitaciones (altas/bajas de servicios/personal). */
+  async listHabilitaciones(
+    path: string,
+    opts: { page?: number; items?: number; desde?: string },
+  ): Promise<ListResult<Record<string, unknown>>> {
+    const url = new URL('https://placeholder' + path);
+    if (opts.items !== undefined) url.searchParams.set('items', String(opts.items));
+    if (opts.page !== undefined) url.searchParams.set('page', String(opts.page));
+    if (opts.desde !== undefined) url.searchParams.set('desde', opts.desde);
+    const fullPath = url.pathname + (url.search ? url.search : '');
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(fullPath);
+    return { items: data.items, total: Number(data.total) };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Cuadrantes (v0.10.0)
+  // ---------------------------------------------------------------------------
+
+  /** Lista paginada genérica para endpoints de cuadrantes. */
+  async listCuadrantes(
+    endpoint: string,
+    opts: { page?: number; items?: number; order?: string; desde?: string },
+  ): Promise<ListResult<Record<string, unknown>>> {
+    const url = new URL('https://placeholder' + endpoint);
+    if (opts.items !== undefined) url.searchParams.set('items', String(opts.items));
+    if (opts.page !== undefined) url.searchParams.set('page', String(opts.page));
+    if (opts.order !== undefined) url.searchParams.set('order', opts.order);
+    if (opts.desde !== undefined) url.searchParams.set('desde', opts.desde);
+    const path = url.pathname + (url.search ? url.search : '');
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(path);
+    return { items: data.items, total: Number(data.total) };
+  }
+
+  /** Detalle genérico para endpoints de cuadrantes (cierre-personas, etc.). */
+  async getCuadrante(endpoint: string, idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`${endpoint}/${encodeURIComponent(idReg)}`);
+  }
+
+  /** Lista paginada de cómputos de personas. */
+  async listComputosPersonas(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pvss/v2/computos-pers', opts);
+  }
+
+  /** Detalle de cómputos de una persona por `idReg` opaco. */
+  async getComputosPersonas(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(
+      `/pvss/v2/computos-pers/${encodeURIComponent(idReg)}`,
+    );
+  }
+
+  /** Detalle de cómputos históricos de una persona por `idReg` opaco. */
+  async getComputosPersonasH(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(
+      `/pvss/v2/computos-pers-h/${encodeURIComponent(idReg)}`,
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Servicios PVSS extras (v0.10.0)
+  // ---------------------------------------------------------------------------
+
+  /** Lista paginada genérica para endpoints de servicios PVSS. */
+  async listServiciosPvss(
+    endpoint: string,
+    opts: { page?: number; items?: number; order?: string },
+  ): Promise<ListResult<Record<string, unknown>>> {
+    const url = new URL('https://placeholder' + endpoint);
+    if (opts.items !== undefined) url.searchParams.set('items', String(opts.items));
+    if (opts.page !== undefined) url.searchParams.set('page', String(opts.page));
+    if (opts.order !== undefined) url.searchParams.set('order', opts.order);
+    const path = url.pathname + (url.search ? url.search : '');
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(path);
+    return { items: data.items, total: Number(data.total) };
+  }
+
+  /** Recurso único de un endpoint PVSS (inspector-empresa, etc.). */
+  async getServicioPvss(endpoint: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(endpoint);
+  }
+
+  /** Detalle de material de contrato-servicio por `idReg` opaco. */
+  async getContratoServicioMaterial(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(
+      `/pvss/v2/contratos-servicios-material/${encodeURIComponent(idReg)}`,
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // PVSS escrituras — Fase 7
+  // ---------------------------------------------------------------------------
+
+  /** Alta de cómputo de persona. */
+  async createComputoPers(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createComputoPers', 'POST /pvss/v2/computos-pers', body);
+    return this.post<Record<string, unknown>>('/pvss/v2/computos-pers', body);
+  }
+
+  /** Actualización de cómputo de persona. */
+  async updateComputoPers(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updateComputoPers', `PUT /pvss/v2/computos-pers/${idReg}`, body);
+    return this.put<Record<string, unknown>>(`/pvss/v2/computos-pers/${encodeURIComponent(idReg)}`, body);
+  }
+
+  /** Alta de cómputo histórico de persona. */
+  async createComputoPersH(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createComputoPersH', 'POST /pvss/v2/computos-pers-h', body);
+    return this.post<Record<string, unknown>>('/pvss/v2/computos-pers-h', body);
+  }
+
+  /** Actualización de cuadrante (campos adicionales libres). */
+  async updateCuadrante(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updateCuadrante', `PUT /pvss/v2/cuadrante/${idReg}`, body);
+    return this.put<Record<string, unknown>>(`/pvss/v2/cuadrante/${encodeURIComponent(idReg)}`, body);
+  }
+
+  /** Alta de campo estadístico. */
+  async createCampoEstadistico(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createCampoEstadistico', 'POST /pvss/v2/campos-estadisticos', body);
+    return this.post<Record<string, unknown>>('/pvss/v2/campos-estadisticos', body);
+  }
+
+  /** Actualización de campo estadístico. */
+  async updateCampoEstadistico(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updateCampoEstadistico', `PUT /pvss/v2/campos-estadisticos/${idReg}`, body);
+    return this.put<Record<string, unknown>>(`/pvss/v2/campos-estadisticos/${encodeURIComponent(idReg)}`, body);
+  }
+
+  /** Alta de informe de control. */
+  async createInformeControl(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createInformeControl', 'POST /pvss/v2/informes-control', body);
+    return this.post<Record<string, unknown>>('/pvss/v2/informes-control', body);
+  }
+
+  /** Actualización de fecha fin de servicio. */
+  async updateServicioFchFin(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updateServicioFchFin', `PUT /pvss/v2/servicios-fch-fin/${idReg}`, body);
+    return this.put<Record<string, unknown>>(`/pvss/v2/servicios-fch-fin/${encodeURIComponent(idReg)}`, body);
+  }
+
+  // ---------------------------------------------------------------------------
+  // PVEN escrituras — Fase 7
+  // ---------------------------------------------------------------------------
+
+  /** Alta de albarán de venta. */
+  async createAlbaranVenta(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createAlbaranVenta', 'POST /pven/v2/albaranes-ventas', body);
+    return this.post<Record<string, unknown>>('/pven/v2/albaranes-ventas', body);
+  }
+
+  /** Actualización de fecha traspaso externo en albarán de venta. */
+  async updateAlbaranFchTraspasoExt(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updateAlbaranFchTraspasoExt', `PUT /pven/v2/albaranes-ventas-fechatraspasoext/${idReg}`, body);
+    return this.put<Record<string, unknown>>(`/pven/v2/albaranes-ventas-fechatraspasoext/${encodeURIComponent(idReg)}`, body);
+  }
+
+  /** Alta de estado de factura (AAPP / EDICOM). */
+  async createFacturaEstado(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createFacturaEstado', 'POST /pven/v1/facturas/estados', body);
+    return this.post<Record<string, unknown>>('/pven/v1/facturas/estados', body);
+  }
+
+  /** Actualización de factura electrónica (v1). */
+  async updateFacturaElectronicaV1(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updateFacturaElectronicaV1', `PUT /pven/v1/facturas/${idReg}`, body);
+    return this.put<Record<string, unknown>>(`/pven/v1/facturas/${encodeURIComponent(idReg)}`, body);
+  }
+
+  /** Actualización de factura electrónica (v2). */
+  async updateFacturaElectronicaV2(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updateFacturaElectronicaV2', `PUT /pven/v2/facturas/${idReg}`, body);
+    return this.put<Record<string, unknown>>(`/pven/v2/facturas/${encodeURIComponent(idReg)}`, body);
+  }
+
+  /** Marca una factura como leída. */
+  async updateFacturaLeido(idReg: string): Promise<Record<string, unknown>> {
+    this.logWrite('updateFacturaLeido', `PUT /pven/v1/facturas/${idReg}/leido`, {});
+    return this.put<Record<string, unknown>>(`/pven/v1/facturas/${encodeURIComponent(idReg)}/leido`, {});
+  }
+
+  // ---------------------------------------------------------------------------
+  // PCMP escrituras — Fase 7
+  // ---------------------------------------------------------------------------
+
+  /** Actualización de factura de compra. */
+  async updateFacturaCompra(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updateFacturaCompra', `PUT /pcmp/v2/facturas-compras/${idReg}`, body);
+    return this.put<Record<string, unknown>>(`/pcmp/v2/facturas-compras/${encodeURIComponent(idReg)}`, body);
+  }
+
+  /** Actualización de fechas de pedido de compra. */
+  async updatePedidoFechas(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePedidoFechas', `PUT /pcmp/v2/pedidos-fechas/${idReg}`, body);
+    return this.put<Record<string, unknown>>(`/pcmp/v2/pedidos-fechas/${encodeURIComponent(idReg)}`, body);
+  }
+
+  /** Recepcionar un pedido de compra. */
+  async recibirPedido(idReg: string): Promise<Record<string, unknown>> {
+    this.logWrite('recibirPedido', `PUT /pcmp/v2/control/recibir-pedidos/${idReg}`, {});
+    return this.put<Record<string, unknown>>(`/pcmp/v2/control/recibir-pedidos/${encodeURIComponent(idReg)}`, {});
+  }
+
+  /** Alta de propuesta de compra. */
+  async createPropuestaCompra(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPropuestaCompra', 'POST /pcmp/v1/propuestas', body);
+    return this.post<Record<string, unknown>>('/pcmp/v1/propuestas', body);
+  }
+
+  /** Lista paginada de propuestas de compra. */
+  async listPropuestasCompra(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pcmp/v1/propuestas', opts);
+  }
+
+  // ---------------------------------------------------------------------------
+  // PEQV escrituras — Fase 7
+  // ---------------------------------------------------------------------------
+
+  /** Actualiza altas de habilitaciones de personal. */
+  async actualizarAltaHabilitacionesPersonal(datos: unknown[]): Promise<Record<string, unknown>> {
+    this.logWrite('actualizarAltaHabilitacionesPersonal', 'PUT /peqv/v2/habilitaciones/personal/actualizar/alta', { count: datos.length });
+    return this.put<Record<string, unknown>>('/peqv/v2/habilitaciones/personal/actualizar/alta', datos);
+  }
+
+  /** Actualiza bajas de habilitaciones de personal. */
+  async actualizarBajaHabilitacionesPersonal(datos: unknown[]): Promise<Record<string, unknown>> {
+    this.logWrite('actualizarBajaHabilitacionesPersonal', 'PUT /peqv/v2/habilitaciones/personal/actualizar/baja', { count: datos.length });
+    return this.put<Record<string, unknown>>('/peqv/v2/habilitaciones/personal/actualizar/baja', datos);
+  }
+
+  /** Actualiza altas de habilitaciones de servicios. */
+  async actualizarAltaHabilitacionesServicios(datos: unknown[]): Promise<Record<string, unknown>> {
+    this.logWrite('actualizarAltaHabilitacionesServicios', 'PUT /peqv/v2/habilitaciones/servicios/actualizar/alta', { count: datos.length });
+    return this.put<Record<string, unknown>>('/peqv/v2/habilitaciones/servicios/actualizar/alta', datos);
+  }
+
+  /** Actualiza bajas de habilitaciones de servicios. */
+  async actualizarBajaHabilitacionesServicios(datos: unknown[]): Promise<Record<string, unknown>> {
+    this.logWrite('actualizarBajaHabilitacionesServicios', 'PUT /peqv/v2/habilitaciones/servicios/actualizar/baja', { count: datos.length });
+    return this.put<Record<string, unknown>>('/peqv/v2/habilitaciones/servicios/actualizar/baja', datos);
+  }
+
+  /** Alta de solicitud de material. */
+  async createSolicitudMaterial(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createSolicitudMaterial', 'POST /peqv/v2/solicitud-material', body);
+    return this.post<Record<string, unknown>>('/peqv/v2/solicitud-material', body);
+  }
+
+  /** Lista paginada de solicitudes de material. */
+  async listSolicitudesMaterial(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/peqv/v2/solicitud-material', opts);
+  }
+
+  /** Detalle de una solicitud de material por `idReg` opaco. */
+  async getSolicitudMaterial(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(`/peqv/v2/solicitud-material/${encodeURIComponent(idReg)}`);
+  }
+
+  // ---------------------------------------------------------------------------
+  // PCON escrituras — Fase 7
+  // ---------------------------------------------------------------------------
+
+  /** Importación de asientos contables. */
+  async importAsientos(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('importAsientos', 'POST /pcon/v2/import-asientos', body);
+    return this.post<Record<string, unknown>>('/pcon/v2/import-asientos', body);
+  }
+
+  // ---------------------------------------------------------------------------
+  // PPRE — Preventivos / Mantenimiento / Instalaciones
+  // ---------------------------------------------------------------------------
+
+  async listPpreContratos(opts: { page?: number; items?: number }): Promise<ListResult<Record<string, unknown>>> {
+    const params = new URLSearchParams();
+    if (opts.items !== undefined) params.set('items', String(opts.items));
+    if (opts.page !== undefined) params.set('page', String(opts.page));
+    const qs = params.toString();
+    const path = qs ? `/ppre/v1/contratos?${qs}` : '/ppre/v1/contratos';
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(path);
+    return { items: data.items, total: Number(data.total) };
+  }
+
+  async listPpreContratosV2(opts: { page?: number; items?: number }): Promise<ListResult<Record<string, unknown>>> {
+    const params = new URLSearchParams();
+    if (opts.items !== undefined) params.set('items', String(opts.items));
+    if (opts.page !== undefined) params.set('page', String(opts.page));
+    const qs = params.toString();
+    const path = qs ? `/ppre/v2/contratos?${qs}` : '/ppre/v2/contratos';
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(path);
+    return { items: data.items, total: Number(data.total) };
+  }
+
+  async getPpreContratoV1(idReg: string): Promise<Record<string, unknown>> {
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(
+      `/ppre/v1/contratos/${encodeURIComponent(idReg)}`,
+    );
+    const item = data.items?.[0];
+    if (item === undefined) throw new FreematicaError('not_found', `Contrato ppre v1 no encontrado: ${idReg}`);
+    return item;
+  }
+
+  async getPpreContratoV2(idReg: string): Promise<Record<string, unknown>> {
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(
+      `/ppre/v2/contratos/${encodeURIComponent(idReg)}`,
+    );
+    const item = data.items?.[0];
+    if (item === undefined) throw new FreematicaError('not_found', `Contrato ppre v2 no encontrado: ${idReg}`);
+    return item;
+  }
+
+  async listPpreContratosInstalacion(opts: { page?: number; items?: number }): Promise<ListResult<Record<string, unknown>>> {
+    const params = new URLSearchParams();
+    if (opts.items !== undefined) params.set('items', String(opts.items));
+    if (opts.page !== undefined) params.set('page', String(opts.page));
+    const qs = params.toString();
+    const path = qs ? `/ppre/v1/contratosInstalacion?${qs}` : '/ppre/v1/contratosInstalacion';
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(path);
+    return { items: data.items, total: Number(data.total) };
+  }
+
+  async listPpreTiposContrato(): Promise<unknown> {
+    return this.get<unknown>('/ppre/v2/tipos-contrato');
+  }
+
+  async createPpreContrato(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPpreContrato', 'POST /ppre/v2/contratos', body);
+    return this.post<Record<string, unknown>>('/ppre/v2/contratos', body);
+  }
+
+  async listPpreOrdenesTrabajo(opts: { page?: number; items?: number }): Promise<ListResult<Record<string, unknown>>> {
+    const params = new URLSearchParams();
+    if (opts.items !== undefined) params.set('items', String(opts.items));
+    if (opts.page !== undefined) params.set('page', String(opts.page));
+    const qs = params.toString();
+    const path = qs ? `/ppre/v1/ordenes-trabajo?${qs}` : '/ppre/v1/ordenes-trabajo';
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(path);
+    return { items: data.items, total: Number(data.total) };
+  }
+
+  async getPpreOrdenTrabajo(idReg: string): Promise<Record<string, unknown>> {
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(
+      `/ppre/v1/ordenes-trabajo/${encodeURIComponent(idReg)}`,
+    );
+    const item = data.items?.[0];
+    if (item === undefined) throw new FreematicaError('not_found', `Orden de trabajo no encontrada: ${idReg}`);
+    return item;
+  }
+
+  async createPpreOrdenTrabajo(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPpreOrdenTrabajo', 'POST /ppre/v1/ordenes-trabajo', body);
+    return this.post<Record<string, unknown>>('/ppre/v1/ordenes-trabajo', body);
+  }
+
+  async updatePpreOrdenTrabajo(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePpreOrdenTrabajo', `PUT /ppre/v1/ordenes-trabajo/${idReg}`, body);
+    return this.put<Record<string, unknown>>(`/ppre/v1/ordenes-trabajo/${encodeURIComponent(idReg)}`, body);
+  }
+
+  async listPprePartes(opts: { page?: number; items?: number }): Promise<ListResult<Record<string, unknown>>> {
+    const params = new URLSearchParams();
+    if (opts.items !== undefined) params.set('items', String(opts.items));
+    if (opts.page !== undefined) params.set('page', String(opts.page));
+    const qs = params.toString();
+    const path = qs ? `/ppre/v1/partes?${qs}` : '/ppre/v1/partes';
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(path);
+    return { items: data.items, total: Number(data.total) };
+  }
+
+  async getPpreParte(idReg: string): Promise<Record<string, unknown>> {
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(
+      `/ppre/v1/partes/${encodeURIComponent(idReg)}`,
+    );
+    const item = data.items?.[0];
+    if (item === undefined) throw new FreematicaError('not_found', `Parte no encontrado: ${idReg}`);
+    return item;
+  }
+
+  async getPpreParteComponentesFichaTecnica(idReg: string): Promise<unknown> {
+    return this.get<unknown>(`/ppre/v1/partes/${encodeURIComponent(idReg)}/componentes-ficha-tecnica`);
+  }
+
+  async listPpreParteUltimasIntervenciones(idReg: string, opts: { page?: number; items?: number }): Promise<ListResult<Record<string, unknown>>> {
+    const params = new URLSearchParams();
+    if (opts.items !== undefined) params.set('items', String(opts.items));
+    if (opts.page !== undefined) params.set('page', String(opts.page));
+    const qs = params.toString();
+    const base = `/ppre/v1/partes/${encodeURIComponent(idReg)}/ultimas-intervenciones`;
+    const path = qs ? `${base}?${qs}` : base;
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(path);
+    return { items: data.items, total: Number(data.total) };
+  }
+
+  async listPprePartesOrdenTrabajo(opts: { page?: number; items?: number }): Promise<ListResult<Record<string, unknown>>> {
+    const params = new URLSearchParams();
+    if (opts.items !== undefined) params.set('items', String(opts.items));
+    if (opts.page !== undefined) params.set('page', String(opts.page));
+    const qs = params.toString();
+    const path = qs ? `/ppre/v2/partes/partes-orden-trabajo?${qs}` : '/ppre/v2/partes/partes-orden-trabajo';
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(path);
+    return { items: data.items, total: Number(data.total) };
+  }
+
+  async listPprePartesFinMantenedor(opts: { page?: number; items?: number }): Promise<ListResult<Record<string, unknown>>> {
+    const params = new URLSearchParams();
+    if (opts.items !== undefined) params.set('items', String(opts.items));
+    if (opts.page !== undefined) params.set('page', String(opts.page));
+    const qs = params.toString();
+    const path = qs ? `/ppre/v2/partes/partes-fin-mantenedor?${qs}` : '/ppre/v2/partes/partes-fin-mantenedor';
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(path);
+    return { items: data.items, total: Number(data.total) };
+  }
+
+  async listPpreCabeceraActasPartes(opts: { page?: number; items?: number }): Promise<ListResult<Record<string, unknown>>> {
+    const params = new URLSearchParams();
+    if (opts.items !== undefined) params.set('items', String(opts.items));
+    if (opts.page !== undefined) params.set('page', String(opts.page));
+    const qs = params.toString();
+    const path = qs ? `/ppre/v2/partes/cabecera-actas-partes?${qs}` : '/ppre/v2/partes/cabecera-actas-partes';
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(path);
+    return { items: data.items, total: Number(data.total) };
+  }
+
+  async listPpreLineasActasPartes(opts: { page?: number; items?: number }): Promise<ListResult<Record<string, unknown>>> {
+    const params = new URLSearchParams();
+    if (opts.items !== undefined) params.set('items', String(opts.items));
+    if (opts.page !== undefined) params.set('page', String(opts.page));
+    const qs = params.toString();
+    const path = qs ? `/ppre/v2/partes/lineas-actas-partes?${qs}` : '/ppre/v2/partes/lineas-actas-partes';
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(path);
+    return { items: data.items, total: Number(data.total) };
+  }
+
+  async updatePpreLineasActasPartes(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePpreLineasActasPartes', `PUT /ppre/v2/partes/importar-lineas-actas-partes/${idReg}`, body);
+    return this.put<Record<string, unknown>>(`/ppre/v2/partes/importar-lineas-actas-partes/${encodeURIComponent(idReg)}`, body);
+  }
+
+  async listPpreFichasInstalacion(opts: { idReg?: string; page?: number; items?: number }): Promise<ListResult<Record<string, unknown>>> {
+    const params = new URLSearchParams();
+    if (opts.items !== undefined) params.set('items', String(opts.items));
+    if (opts.page !== undefined) params.set('page', String(opts.page));
+    const qs = params.toString();
+    const base = opts.idReg
+      ? `/ppre/v1/fichas-instalacion/${encodeURIComponent(opts.idReg)}`
+      : '/ppre/v1/fichas-instalacion';
+    const path = qs ? `${base}?${qs}` : base;
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(path);
+    return { items: data.items, total: Number(data.total) };
+  }
+
+  async getPpreFichaTecnica(idReg: string): Promise<unknown> {
+    return this.get<unknown>(`/ppre/v1/ficha-tecnica/${encodeURIComponent(idReg)}`);
+  }
+
+  async listPpreComponentesFichaTecnica(idReg: string, opts: { page?: number; items?: number }): Promise<ListResult<Record<string, unknown>>> {
+    const params = new URLSearchParams();
+    if (opts.items !== undefined) params.set('items', String(opts.items));
+    if (opts.page !== undefined) params.set('page', String(opts.page));
+    const qs = params.toString();
+    const base = `/ppre/v1/fichas-tecnicas/${encodeURIComponent(idReg)}/componentes`;
+    const path = qs ? `${base}?${qs}` : base;
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(path);
+    return { items: data.items, total: Number(data.total) };
+  }
+
+  async createPpreFichaInstalacionMaterial(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPpreFichaInstalacionMaterial', 'POST /ppre/v1/fichas-instalacion-material', body);
+    return this.post<Record<string, unknown>>('/ppre/v1/fichas-instalacion-material', body);
+  }
+
+  async updatePpreFichaInstalacion(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePpreFichaInstalacion', `PUT /ppre/v1/fichas-instalacion/${idReg}`, body);
+    return this.put<Record<string, unknown>>(`/ppre/v1/fichas-instalacion/${encodeURIComponent(idReg)}`, body);
+  }
+
+  async listPpreMarcajes(opts: { page?: number; items?: number }): Promise<ListResult<Record<string, unknown>>> {
+    const params = new URLSearchParams();
+    if (opts.items !== undefined) params.set('items', String(opts.items));
+    if (opts.page !== undefined) params.set('page', String(opts.page));
+    const qs = params.toString();
+    const path = qs ? `/ppre/v1/marcajes?${qs}` : '/ppre/v1/marcajes';
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(path);
+    return { items: data.items, total: Number(data.total) };
+  }
+
+  async listPpreMarcajesV2(opts: { page?: number; items?: number }): Promise<ListResult<Record<string, unknown>>> {
+    const params = new URLSearchParams();
+    if (opts.items !== undefined) params.set('items', String(opts.items));
+    if (opts.page !== undefined) params.set('page', String(opts.page));
+    const qs = params.toString();
+    const path = qs ? `/ppre/v2/marcajes?${qs}` : '/ppre/v2/marcajes';
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(path);
+    return { items: data.items, total: Number(data.total) };
+  }
+
+  async createPpreMarcaje(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPpreMarcaje', 'POST /ppre/v1/guardar', body);
+    return this.post<Record<string, unknown>>('/ppre/v1/guardar', body);
+  }
+
+  async updatePpreMarcajeV1(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePpreMarcajeV1', `PUT /ppre/v1/actualizar/${idReg}`, body);
+    return this.put<Record<string, unknown>>(`/ppre/v1/actualizar/${encodeURIComponent(idReg)}`, body);
+  }
+
+  async updatePpreMarcajeV2(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePpreMarcajeV2', `PUT /ppre/v2/actualizar/${idReg}`, body);
+    return this.put<Record<string, unknown>>(`/ppre/v2/actualizar/${encodeURIComponent(idReg)}`, body);
+  }
+
+  async listPpreIncidenciasAnomalias(opts: { page?: number; items?: number }): Promise<ListResult<Record<string, unknown>>> {
+    const params = new URLSearchParams();
+    if (opts.items !== undefined) params.set('items', String(opts.items));
+    if (opts.page !== undefined) params.set('page', String(opts.page));
+    const qs = params.toString();
+    const path = qs ? `/ppre/v1/incidencias-anomalias?${qs}` : '/ppre/v1/incidencias-anomalias';
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(path);
+    return { items: data.items, total: Number(data.total) };
+  }
+
+  async listPpreTipoInstalacion(opts: { page?: number; items?: number }): Promise<ListResult<Record<string, unknown>>> {
+    const params = new URLSearchParams();
+    if (opts.items !== undefined) params.set('items', String(opts.items));
+    if (opts.page !== undefined) params.set('page', String(opts.page));
+    const qs = params.toString();
+    const path = qs ? `/ppre/v1/tipo-instalacion?${qs}` : '/ppre/v1/tipo-instalacion';
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(path);
+    return { items: data.items, total: Number(data.total) };
+  }
+
+  // ---------------------------------------------------------------------------
+  // pemf — e-Movifree / Operativa de Campo (v0.12.0)
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Lista paginada de marcajes de campo e-Movifree (v2).
+   *
+   * Endpoint: GET /pemf/v2/marcajes
+   */
+  async listPemfMarcajes(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pemf/v2/marcajes', opts);
+  }
+
+  /**
+   * Detalle de un marcaje de campo por idReg (v2).
+   *
+   * Endpoint: GET /pemf/v2/marcajes/{idReg}
+   */
+  async getPemfMarcaje(idReg: string): Promise<Record<string, unknown>> {
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(
+      `/pemf/v2/marcajes/${encodeURIComponent(idReg)}`,
+    );
+    // El API puede devolver envelope de lista con un item o un objeto directo
+    if (data && typeof data === 'object' && 'items' in data) {
+      const listData = data as FreematicaListData<Record<string, unknown>>;
+      const item = listData.items?.[0];
+      if (item === undefined) throw new FreematicaError('not_found', `Marcaje pemf no encontrado: ${idReg}`);
+      return item;
+    }
+    return data as unknown as Record<string, unknown>;
+  }
+
+  /**
+   * Lista paginada de marcajes de tracking e-Movifree (v1).
+   *
+   * Endpoint: GET /pemf/v1/tracking
+   */
+  async listPemfTracking(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pemf/v1/tracking', opts);
+  }
+
+  /**
+   * Lista paginada de marcajes CCR (llamadas fijas) de e-Movifree.
+   *
+   * Endpoint: GET /pemf/v1/calls
+   */
+  async listPemfCalls(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pemf/v1/calls', opts);
+  }
+
+  /**
+   * Lista paginada de marcajes de geoposición (v1).
+   *
+   * Endpoint: GET /pemf/v1/geoposition
+   */
+  async listPemfGeoposition(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pemf/v1/geoposition', opts);
+  }
+
+  /**
+   * Lista paginada de marcajes de geoposición (v2).
+   *
+   * Endpoint: GET /pemf/v2/geoposition
+   */
+  async listPemfGeopositionV2(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pemf/v2/geoposition', opts);
+  }
+
+  /**
+   * Lista paginada de novedades activas (CNA).
+   *
+   * Endpoint: GET /pemf/v2/cna
+   */
+  async listPemfCna(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pemf/v2/cna', opts);
+  }
+
+  /**
+   * Graba un marcaje de campo en e-Movifree para un servicio específico.
+   *
+   * Endpoint: POST /pemf/v1/servicio/{idservicio}/crear-marcaje
+   */
+  async createPemfMarcaje(idServicio: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPemfMarcaje', `POST /pemf/v1/servicio/${idServicio}/crear-marcaje`, body);
+    return this.post<Record<string, unknown>>(
+      `/pemf/v1/servicio/${encodeURIComponent(idServicio)}/crear-marcaje`,
+      body,
+    );
+  }
+
+  /**
+   * Graba un marcaje de campo identificando al operario por fecha y tag de persona.
+   *
+   * Endpoint: POST /pemf/v2/marcaje-fechapersona
+   */
+  async createPemfMarcajeFechaPersona(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPemfMarcajeFechaPersona', 'POST /pemf/v2/marcaje-fechapersona', body);
+    return this.post<Record<string, unknown>>('/pemf/v2/marcaje-fechapersona', body);
+  }
+
+  /**
+   * Lista paginada de dispositivos e-Movifree.
+   *
+   * Endpoint: GET /pemf/v1/devices
+   */
+  async listPemfDevices(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pemf/v1/devices', opts);
+  }
+
+  /**
+   * Detalle de un dispositivo e-Movifree por idDevice.
+   *
+   * Endpoint: GET /pemf/v1/devices/{idDevice}
+   */
+  async getPemfDevice(idDevice: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(
+      `/pemf/v1/devices/${encodeURIComponent(idDevice)}`,
+    );
+  }
+
+  /**
+   * Alta de un dispositivo e-Movifree.
+   *
+   * Endpoint: POST /pemf/v1/devices
+   */
+  async createPemfDevice(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPemfDevice', 'POST /pemf/v1/devices', body);
+    return this.post<Record<string, unknown>>('/pemf/v1/devices', body);
+  }
+
+  /**
+   * Actualización de un dispositivo e-Movifree.
+   *
+   * Endpoint: PUT /pemf/v1/devices/{idDevice}
+   */
+  async updatePemfDevice(idDevice: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePemfDevice', `PUT /pemf/v1/devices/${idDevice}`, body);
+    return this.put<Record<string, unknown>>(
+      `/pemf/v1/devices/${encodeURIComponent(idDevice)}`,
+      body,
+    );
+  }
+
+  /**
+   * Lista paginada de rondas de seguridad (v1).
+   *
+   * Endpoint: GET /pemf/v1/rounds
+   */
+  async listPemfRondas(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pemf/v1/rounds', opts);
+  }
+
+  /**
+   * Lista paginada de rondas de seguridad (v2).
+   *
+   * Endpoint: GET /pemf/v2/rounds
+   */
+  async listPemfRondasV2(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pemf/v2/rounds', opts);
+  }
+
+  /**
+   * Lista los puntos de control de una ronda (v1).
+   *
+   * Endpoint: GET /pemf/v1/rounds/{idRonda}/points
+   */
+  async listPemfRondaPoints(idRonda: string, opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>(
+      `/pemf/v1/rounds/${encodeURIComponent(idRonda)}/points`,
+      opts,
+    );
+  }
+
+  /**
+   * Lista los puntos de control de una ronda (v2).
+   *
+   * Endpoint: GET /pemf/v2/rounds/{idRonda}/points
+   */
+  async listPemfRondaPointsV2(idRonda: string, opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>(
+      `/pemf/v2/rounds/${encodeURIComponent(idRonda)}/points`,
+      opts,
+    );
+  }
+
+  /**
+   * Crea una nueva ronda de seguridad.
+   *
+   * Endpoint: POST /pemf/v1/rounds
+   */
+  async createPemfRonda(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createPemfRonda', 'POST /pemf/v1/rounds', body);
+    return this.post<Record<string, unknown>>('/pemf/v1/rounds', body);
+  }
+
+  /**
+   * Lista paginada de servicios de campo e-Movifree.
+   *
+   * Endpoint: GET /pemf/v1/services
+   */
+  async listPemfServices(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pemf/v1/services', opts);
+  }
+
+  /**
+   * Detalle de un servicio de campo e-Movifree.
+   *
+   * Endpoint: GET /pemf/v1/services/{idService}
+   */
+  async getPemfService(idService: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(
+      `/pemf/v1/services/${encodeURIComponent(idService)}`,
+    );
+  }
+
+  /**
+   * Lista de alarmas de un servicio de campo.
+   *
+   * Endpoint: GET /pemf/v1/services/{idService}/alarms
+   */
+  async listPemfServiceAlarms(idService: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(
+      `/pemf/v1/services/${encodeURIComponent(idService)}/alarms`,
+    );
+  }
+
+  /**
+   * Lista de incidencias de un servicio de campo.
+   *
+   * Endpoint: GET /pemf/v1/services/{idService}/issues
+   */
+  async listPemfServiceIssues(idService: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(
+      `/pemf/v1/services/${encodeURIComponent(idService)}/issues`,
+    );
+  }
+
+  /**
+   * Lista de rondas de un servicio de campo.
+   *
+   * Endpoint: GET /pemf/v1/services/{idService}/rounds
+   */
+  async listPemfServiceRounds(idService: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(
+      `/pemf/v1/services/${encodeURIComponent(idService)}/rounds`,
+    );
+  }
+
+  /**
+   * Lista de trabajos/tareas de un servicio de campo.
+   *
+   * Endpoint: GET /pemf/v1/services/{idService}/jobs
+   */
+  async listPemfServiceJobs(idService: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(
+      `/pemf/v1/services/${encodeURIComponent(idService)}/jobs`,
+    );
+  }
+
+  /**
+   * Lista paginada de identificadores de servicio e-Movifree.
+   *
+   * Endpoint: GET /pemf/v2/identificadores-servicio
+   */
+  async listPemfIdentificadoresServicio(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pemf/v2/identificadores-servicio', opts);
+  }
+
+  /**
+   * Lista paginada de rutas de campo e-Movifree.
+   *
+   * Endpoint: GET /pemf/v2/routes
+   */
+  async listPemfRutas(opts: ListOptions = {}): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/pemf/v2/routes', opts);
+  }
+
+  /**
+   * Actualiza una ruta de campo e-Movifree.
+   *
+   * Endpoint: PUT /pemf/v2/routes/{idReg}
+   */
+  async updatePemfRuta(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePemfRuta', `PUT /pemf/v2/routes/${idReg}`, body);
+    return this.put<Record<string, unknown>>(
+      `/pemf/v2/routes/${encodeURIComponent(idReg)}`,
+      body,
+    );
+  }
+
+  /**
+   * Lista de materiales consumibles de un servicio.
+   *
+   * Endpoint: GET /pemf/v2/services/{idReg}/materiales-consumibles
+   */
+  async listPemfMaterialesConsumibles(idReg: string): Promise<ListResult<Record<string, unknown>>> {
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(
+      `/pemf/v2/services/${encodeURIComponent(idReg)}/materiales-consumibles`,
+    );
+    return { items: data.items ?? [], total: Number(data.total ?? 0) };
+  }
+
+  /**
+   * Lista de materiales imputados (FTO) de un servicio.
+   *
+   * Endpoint: GET /pemf/v2/services/{idReg}/materiales-imputados
+   */
+  async listPemfMaterialesImputados(idReg: string): Promise<ListResult<Record<string, unknown>>> {
+    const data = await this.get<FreematicaListData<Record<string, unknown>>>(
+      `/pemf/v2/services/${encodeURIComponent(idReg)}/materiales-imputados`,
+    );
+    return { items: data.items ?? [], total: Number(data.total ?? 0) };
+  }
+
+  /**
+   * Configuración global de e-Movifree.
+   *
+   * Endpoint: GET /pemf/v1/config
+   */
+  async getPemfConfigGlobal(): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>('/pemf/v1/config');
+  }
+
+  /**
+   * Configuración de un módulo e-Movifree por idConfig.
+   *
+   * Endpoint: GET /pemf/v1/config/{idConfig} o GET /pemf/v2/config/{idConfig}
+   */
+  async getPemfConfig(idConfig: string, version: 'v1' | 'v2' = 'v1'): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(
+      `/pemf/${version}/config/${encodeURIComponent(idConfig)}`,
+    );
+  }
+
+  /**
+   * Guarda la configuración de un módulo e-Movifree (POST).
+   *
+   * Endpoint: POST /pemf/v1/config/{idConfig} o POST /pemf/v2/config/{idConfig}
+   */
+  async savePemfConfig(idConfig: string, version: 'v1' | 'v2', body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('savePemfConfig', `POST /pemf/${version}/config/${idConfig}`, body);
+    return this.post<Record<string, unknown>>(
+      `/pemf/${version}/config/${encodeURIComponent(idConfig)}`,
+      body,
+    );
+  }
+
+  /**
+   * Actualiza la configuración de un módulo e-Movifree (PUT).
+   *
+   * Endpoint: PUT /pemf/v1/config/{idConfig} o PUT /pemf/v2/config/{idConfig}
+   */
+  async updatePemfConfig(idConfig: string, version: 'v1' | 'v2', body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updatePemfConfig', `PUT /pemf/${version}/config/${idConfig}`, body);
+    return this.put<Record<string, unknown>>(
+      `/pemf/${version}/config/${encodeURIComponent(idConfig)}`,
+      body,
+    );
+  }
+
+  /**
+   * Lista de usuarios de notificaciones de e-Movifree.
+   *
+   * Endpoint: GET /pemf/v1/usuarios-notificaciones
+   */
+  async listPemfUsuariosNotificaciones(): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>('/pemf/v1/usuarios-notificaciones');
+  }
+
+  /**
+   * Datos del operario autenticado en e-Movifree.
+   *
+   * Endpoint: GET /pemf/v1/users
+   */
+  async getPemfOperario(): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>('/pemf/v1/users');
+  }
+
+  /**
+   * Descubiertos del sistema e-Movifree.
+   *
+   * Endpoint: GET /pemf/v1/descubiertos
+   */
+  async listPemfDescubiertos(): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>('/pemf/v1/descubiertos');
+  }
+
+  // ---------------------------------------------------------------------------
+  // Módulo part — Inventario/Artículos (v0.10.0)
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Lista paginada de artículos-costes.
+   *
+   * Endpoint: GET /part/v2/articulos-costes
+   */
+  async listArticulosCostes(opts: ListOptions): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/part/v2/articulos-costes', opts);
+  }
+
+  /**
+   * Detalle de un artículo-coste por `idReg` opaco.
+   *
+   * Endpoint: GET /part/v2/articulos-costes/{idreg}
+   */
+  async getArticuloCoste(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(
+      `/part/v2/articulos-costes/${encodeURIComponent(idReg)}`,
+    );
+  }
+
+  /**
+   * Alta de artículo en el catálogo de inventario.
+   *
+   * Endpoint: POST /part/v2/articulos — body VoArticulosV2.
+   */
+  async createArticulo(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createArticulo', 'POST /part/v2/articulos', body);
+    return this.post<Record<string, unknown>>('/part/v2/articulos', body);
+  }
+
+  /**
+   * Actualización de artículo (cuerpo completo, el caller hace fetch+merge).
+   *
+   * Endpoint: PUT /part/v2/articulos/{idreg} — body VoArticulosV2.
+   */
+  async updateArticulo(idReg: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('updateArticulo', `PUT /part/v2/articulos/${idReg}`, body);
+    return this.put<Record<string, unknown>>(
+      `/part/v2/articulos/${encodeURIComponent(idReg)}`,
+      body,
+    );
+  }
+
+  /**
+   * Lista paginada de registros de serie/lote de artículos.
+   *
+   * Endpoint: GET /part/v2/articulos-serie-lote
+   */
+  async listArticulosSerieLote(opts: ListOptions): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/part/v2/articulos-serie-lote', opts);
+  }
+
+  /**
+   * Detalle de un registro de serie/lote por `idReg` opaco.
+   *
+   * Endpoint: GET /part/v2/articulos-serie-lote/{idReg}
+   */
+  async getArticuloSerieLote(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(
+      `/part/v2/articulos-serie-lote/${encodeURIComponent(idReg)}`,
+    );
+  }
+
+  /**
+   * Alta de un registro de serie o lote para un artículo.
+   *
+   * Endpoint: POST /part/v2/articulos-serie-lote — body VoArticuloSerieLote.
+   */
+  async createArticuloSerieLote(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createArticuloSerieLote', 'POST /part/v2/articulos-serie-lote', body);
+    return this.post<Record<string, unknown>>('/part/v2/articulos-serie-lote', body);
+  }
+
+  /**
+   * Lista paginada de existencias por serie/lote.
+   *
+   * Endpoint: GET /part/v2/stocks-serie-lote
+   */
+  async listStocksSerieLote(opts: ListOptions): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/part/v2/stocks-serie-lote', opts);
+  }
+
+  /**
+   * Detalle de existencias por serie/lote por `idReg` opaco.
+   *
+   * Endpoint: GET /part/v2/stocks-serie-lote/{idReg}
+   */
+  async getStockSerieLote(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(
+      `/part/v2/stocks-serie-lote/${encodeURIComponent(idReg)}`,
+    );
+  }
+
+  /**
+   * Lista paginada de stocks de artículos (existencias por almacén).
+   *
+   * Endpoint: GET /part/v1/stocks
+   */
+  async listStocks(opts: ListOptions): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/part/v1/stocks', opts);
+  }
+
+  /**
+   * Detalle de stock de un artículo por `idReg` opaco.
+   *
+   * Endpoint: GET /part/v1/stocks/{idreg}
+   */
+  async getStock(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(
+      `/part/v1/stocks/${encodeURIComponent(idReg)}`,
+    );
+  }
+
+  /**
+   * Registra un movimiento de stock (entrada, salida o traspaso).
+   *
+   * Endpoint: POST /part/v2/movimiento-stock — body VoMovimientoStock.
+   */
+  async createMovimientoStock(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createMovimientoStock', 'POST /part/v2/movimiento-stock', body);
+    return this.post<Record<string, unknown>>('/part/v2/movimiento-stock', body);
+  }
+
+  /**
+   * Registra una entrada de producción.
+   *
+   * Endpoint: POST /part/v1/entradas-produccion — body nativo del endpoint.
+   */
+  async createEntradaProduccion(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createEntradaProduccion', 'POST /part/v1/entradas-produccion', body);
+    return this.post<Record<string, unknown>>('/part/v1/entradas-produccion', body);
+  }
+
+  /**
+   * Crea un albarán de traspaso (movimiento entre almacenes).
+   *
+   * Endpoint: POST /part/v2/albaranes-traspaso — body { VoTraspasoAlbaranCab, lineas }.
+   */
+  async createAlbaranTraspaso(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    this.logWrite('createAlbaranTraspaso', 'POST /part/v2/albaranes-traspaso', body);
+    return this.post<Record<string, unknown>>('/part/v2/albaranes-traspaso', body);
+  }
+
+  /**
+   * Ejecuta el traspaso efectivo de un albarán de traspaso.
+   *
+   * Endpoint: PUT /part/v2/control/albaran-traspaso/{idReg} — body vacío {}.
+   */
+  async traspasoAlbaran(idReg: string): Promise<Record<string, unknown>> {
+    this.logWrite('traspasoAlbaran', `PUT /part/v2/control/albaran-traspaso/${idReg}`, {});
+    return this.put<Record<string, unknown>>(
+      `/part/v2/control/albaran-traspaso/${encodeURIComponent(idReg)}`,
+      {},
+    );
+  }
+
+  /**
+   * Lista paginada de familias de artículos.
+   *
+   * Endpoint: GET /part/v1/familias
+   */
+  async listFamilias(opts: ListOptions): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/part/v1/familias', opts);
+  }
+
+  /**
+   * Detalle de una familia de artículos por `idReg` opaco.
+   *
+   * Endpoint: GET /part/v1/familias/{idreg}
+   */
+  async getFamilia(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(
+      `/part/v1/familias/${encodeURIComponent(idReg)}`,
+    );
+  }
+
+  /**
+   * Lista paginada de líneas de artículos.
+   *
+   * Endpoint: GET /part/v1/lineas
+   */
+  async listLineas(opts: ListOptions): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/part/v1/lineas', opts);
+  }
+
+  /**
+   * Detalle de una línea de artículos por `idReg` opaco.
+   *
+   * Endpoint: GET /part/v1/lineas/{idreg}
+   */
+  async getLinea(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(
+      `/part/v1/lineas/${encodeURIComponent(idReg)}`,
+    );
+  }
+
+  /**
+   * Lista paginada de subfamilias de artículos.
+   *
+   * Endpoint: GET /part/v1/subfamilias
+   */
+  async listSubfamilias(opts: ListOptions): Promise<ListResult<Record<string, unknown>>> {
+    return this.listResource<Record<string, unknown>>('/part/v1/subfamilias', opts);
+  }
+
+  /**
+   * Detalle de una subfamilia de artículos por `idReg` opaco.
+   *
+   * Endpoint: GET /part/v1/subfamilias/{idreg}
+   */
+  async getSubfamilia(idReg: string): Promise<Record<string, unknown>> {
+    return this.get<Record<string, unknown>>(
+      `/part/v1/subfamilias/${encodeURIComponent(idReg)}`,
+    );
   }
 }
 
