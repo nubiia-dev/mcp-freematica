@@ -8,6 +8,15 @@ MCP server que expone operaciones del API REST de Freemática (ERP: facturación
 
 > Built and maintained by **[Nubiia](https://nubiia.es/open-source/?utm_source=github&utm_medium=readme&utm_campaign=mcp-freematica#freematica)** — automatización e integraciones con IA para negocios (MCP, Holded, Pipedrive y más). ¿Quieres algo así para tu empresa? Escríbenos en **[nubiia.es](https://nubiia.es/conectar-freematica-con-ia/?utm_source=github&utm_medium=readme&utm_campaign=mcp-freematica)**.
 
+## Pruébalo en Glama
+
+[![nubiia-dev/mcp-freematica MCP server](https://glama.ai/mcp/servers/nubiia-dev/mcp-freematica/badges/score.svg)](https://glama.ai/mcp/servers/nubiia-dev/mcp-freematica)
+
+Este servidor está en [Glama](https://glama.ai/mcp/servers/nubiia-dev/mcp-freematica). Desde su ficha puedes:
+
+- ver sus herramientas y su puntuación de calidad
+- probarlo online con [MCP Inspector](https://glama.ai/mcp/inspector) antes de instalarlo
+
 ## Stack
 
 - TypeScript + Node.js ≥20
